@@ -1,0 +1,143 @@
+{
+  "source": "C:\\Users\\thiag\\.gemini\\antigravity\\brain\\365e5e1b-1456-4304-a704-d36ef272b73c\\.user_uploaded\\media_1795174976205_0de04a52.png",
+  "source_size": [
+    764,
+    1024
+  ],
+  "overlap_px": 14,
+  "landmarks_px": {
+    "shoulder_right": [
+      270,
+      235
+    ],
+    "wrist_right": [
+      138,
+      422
+    ],
+    "shoulder_left": [
+      495,
+      235
+    ],
+    "wrist_left": [
+      625,
+      422
+    ],
+    "crotch_y": 530,
+    "neck_y": 205,
+    "midline_x": 382
+  },
+  "parts": {
+    "01_head": {
+      "bbox_src_px": [
+        286,
+        34,
+        480,
+        226
+      ],
+      "scale_src_to_canvas": 4.43298969072165,
+      "canvas_offset_px": [
+        82,
+        86
+      ],
+      "canvas_size": 1024
+    },
+    "02_torso": {
+      "bbox_src_px": [
+        276,
+        170,
+        490,
+        566
+      ],
+      "scale_src_to_canvas": 2.1717171717171717,
+      "canvas_offset_px": [
+        279,
+        82
+      ],
+      "canvas_size": 1024
+    },
+    "03_arm_right": {
+      "bbox_src_px": [
+        115,
+        200,
+        310,
+        449
+      ],
+      "scale_src_to_canvas": 3.4538152610441766,
+      "canvas_offset_px": [
+        175,
+        82
+      ],
+      "canvas_size": 1024
+    },
+    "04_arm_left": {
+      "bbox_src_px": [
+        455,
+        200,
+        650,
+        448
+      ],
+      "scale_src_to_canvas": 3.467741935483871,
+      "canvas_offset_px": [
+        174,
+        82
+      ],
+      "canvas_size": 1024
+    },
+    "05_hand_right": {
+      "bbox_src_px": [
+        71,
+        400,
+        162,
+        537
+      ],
+      "scale_src_to_canvas": 6.2773722627737225,
+      "canvas_offset_px": [
+        226,
+        82
+      ],
+      "canvas_size": 1024
+    },
+    "06_hand_left": {
+      "bbox_src_px": [
+        601,
+        400,
+        694,
+        537
+      ],
+      "scale_src_to_canvas": 6.2773722627737225,
+      "canvas_offset_px": [
+        220,
+        82
+      ],
+      "canvas_size": 1024
+    },
+    "07_leg_right": {
+      "bbox_src_px": [
+        255,
+        495,
+        382,
+        1004
+      ],
+      "scale_src_to_canvas": 1.6895874263261297,
+      "canvas_offset_px": [
+        404,
+        82
+      ],
+      "canvas_size": 1024
+    },
+    "08_leg_left": {
+      "bbox_src_px": [
+        382,
+        495,
+        509,
+        1005
+      ],
+      "scale_src_to_canvas": 1.6862745098039216,
+      "canvas_offset_px": [
+        405,
+        82
+      ],
+      "canvas_size": 1024
+    }
+  }
+}

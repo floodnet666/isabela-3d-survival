@@ -159,6 +159,18 @@ func _test_skins_and_archetypes() -> bool:
 	player.call("configure", db, upg, loadout)
 	for sid in ["leeloo", "isabela_jacket", "isabela_top", "isabela_lingerie", "valkyrie_skull", "anubis_phantom", "white_reaper"]:
 		PlayerSkinHelperRef.apply_skin_and_helmet(player, sid, "helmet_a", db, player.get_node_or_null("PlayerAnimator"), player.get_node_or_null("WeaponManager"))
+		if sid == "valkyrie_skull":
+			var v_pa := player.get_node_or_null("PlayerAnimator")
+			var v_sk := v_pa.call("get_skeleton") as Skeleton3D if v_pa != null else null
+			ok = _assert(v_sk != null and v_sk.get_bone_count() >= 84 and v_sk.find_bone("Hips") >= 0, "Valkyrie playable skin has 84+ bone Isabela skeleton") and ok
+			ok = _assert(v_pa != null and v_pa.call("get_weapon_socket") != null, "Valkyrie playable skin binds WeaponSocket") and ok
+	var v_ps := load("res://assets/SK_Boss_Valkyrie/SK_Boss_Valkyrie.glb") as PackedScene
+	var v_inst := v_ps.instantiate() as Node3D if v_ps != null else null
+	var v_ap := v_inst.find_child("AnimationPlayer", true, false) as AnimationPlayer if v_inst != null else null
+	for req_anim in ["Idle", "Run", "Run_Predator", "Side_Step", "Leap_Slam", "Attack_Melee", "Attack_Ranged", "Enrage_Roar"]:
+		ok = _assert(v_ap != null and v_ap.has_animation(req_anim), "SK_Boss_Valkyrie.glb has animation " + req_anim) and ok
+	if v_inst != null:
+		v_inst.queue_free()
 	var pa := player.get_node_or_null("PlayerAnimator")
 	var wr_model := player.get_node_or_null("VisualRoot/SK_Isabela") as Node3D
 	ok = _assert(pa != null and pa.call("get_weapon_socket") != null, "White Reaper playable skin binds WeaponSocket without errors") and ok

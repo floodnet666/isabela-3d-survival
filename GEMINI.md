@@ -29,7 +29,8 @@ res://
 │   ├── ENV_VolcanicCaldera/      # Bioma WFC 5: Caldeira Vulcânica Obsidiana (BACKDROP, FLOOR, 6 TILE_*.glb)
 │   ├── textures/pbr/             # 7 packs PBR CC0 Poly Haven (Diffuse, nor_gl, Rough) cacheados por BiomeMaterialLibrary
 │   ├── SK_Isabela/               # SK_Isabela.glb (base protegida), SK_Isabela_Leeloo.glb (84 ossos, coroa de cabelo corrigida), FPS_Arms.glb
-│   ├── SK_Boss_Reaper/           # SK_Boss_Reaper.glb (rigado com 7 animações; Valkyrie/Anubis usam fallback até seus .glb entrarem)
+│   ├── SK_Boss_Reaper/           # SK_Boss_Reaper.glb (rigado com 7 animações)
+│   ├── SK_Boss_Valkyrie/         # SK_Boss_Valkyrie.glb (rigado 84 ossos compatível com SK_Isabela_Anims + 11 animações; Anubis usa fallback)
 │   ├── SK_Mech_{Leela,Mike,Stan,George}/ # 4 mechs animados Quaternius (.gltf com 18–20 animações; Ondas 5/10/15/20)
 │   ├── SK_Droid_Small/           # Droide Batedor (melee, TwoBoneIK3D)
 │   ├── SK_Droid_Tall/            # Droide Sentinela (ranged/melee, TwoBoneIK3D)
@@ -130,4 +131,4 @@ Get-ChildItem scripts\game\*.gd | ForEach-Object {
     - **Estabilidade & Visibilidade Limpa:** removidos `fog_enabled`, `volumetric_fog_enabled` e nuvens de fumaça/neblina (`biome_weather_vfx.gd` mantém apenas micro-partículas nítidas); `WeaponPoolHelper.sanitize_fps_animations()` corrige rest pose degenerada de `ThumbDistal` em `FPS_Arms.glb`; zero eventos `nvlddmkm` 153 / `Basis` em soak `1920x1080` `Forward+`;
     - **Conectividade 100% & Fim do Clipping:** `TILE_Arch` conectado a sockets `"wall"`, `WFCSolver.ensure_connectivity_and_doors()` garante alcançabilidade BFS e conversão de bolsões com `3` paredes em arco/porta (`100` seeds validados), colisores dimensionados pela `AABB` real dos `.glb`, `SM_CoastRockCluster` com `StaticBody3D`, cápsula da jogadora `0,44 m` (`safe_margin = 0.04`) e `SpringArm3D` com `SphereShape3D` (`0,24 m`).
 - **Próximas etapas planejadas:**
-  - Adicionar modelos `.glb` finais para `SK_Boss_Valkyrie` e `SK_Boss_Anubis` em `assets/` (seguindo `docs/TRILHA_3_PLAN.md` e `docs/references/`).
+  - Adicionar modelo `.glb` final para `SK_Boss_Anubis` em `assets/` (seguindo `docs/TRILHA_3_PLAN.md` e `docs/references/`).
