@@ -192,14 +192,16 @@ func _set_desert_nodes_visible(vis: bool) -> void:
 	var water := _arena.get_node_or_null("WaterPlane") as Node3D
 	if water != null:
 		water.visible = vis
+	var has_t3d: bool = preload("res://scripts/game/biome_terrain3d_builder.gd").is_available()
 	var env_d := _arena.get_node_or_null("ENV_DesertCoast") as Node3D
 	if env_d != null:
-		for c_name in ["SM_DesertDunes", "SM_ShoreRocks"]:
+		for c_name in ["SM_DesertDunes", "SM_ShoreRocks", "SandSeabed"]:
 			var n := env_d.get_node_or_null(c_name) as Node3D
 			if n != null:
-				n.visible = vis
+				var show_n: bool = vis and not (has_t3d and (c_name == "SM_DesertDunes" or c_name == "SandSeabed"))
+				n.visible = show_n
 				for cs in n.find_children("*", "CollisionShape3D", true, false):
-					(cs as CollisionShape3D).disabled = not vis
+					(cs as CollisionShape3D).disabled = not show_n
 	var props := _arena.get_node_or_null("ArenaProps") as Node3D
 	if props != null:
 		if props.has_method("set_props_active"):

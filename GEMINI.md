@@ -10,16 +10,18 @@ Este arquivo fornece contexto técnico estruturado para agentes de IA (Antigravi
 - **Arte 3D / Pipeline:** Blender `5.2+` (`.blend` em `blend_sources/`, exportação `.glb` Y-up em `assets/`)
 - **Fonte Única de Balanceamento:** `data/game_balance.json` (lido por `scripts/game/balance_db.gd`)
 - **Cena Inicial (`run/main_scene` em `project.godot`):** `res://scenes/game/main_menu.tscn` (Menu Principal → `res://scenes/game/playable_arena.tscn`)
-- **CI Automático (`.github/workflows/godot-tests.yml`):** roda em todo `push` e `pull_request` para `main`, aplicando trava `< 300` linhas em `scripts/game/*.gd` e executando todas as `21` suítes `tests/test_*.gd` em Linux headless (`lfs: false`).
+- **CI Automático (`.github/workflows/godot-tests.yml`):** roda em todo `push` e `pull_request` para `main`, aplicando trava `< 300` linhas em `scripts/game/*.gd` e executando todas as `22` suítes `tests/test_*.gd` em Linux headless (`lfs: false`).
 
 ---
 
-## 2. Mapa de Diretórios e Arquitetura (Estado Atual — `52` Scripts)
+## 2. Mapa de Diretórios e Arquitetura (Estado Atual — `54` Scripts)
 
 ```text
 res://
-├── .github/workflows/            # godot-tests.yml (trava < 300 linhas + 21 suítes headless)
-├── addons/assets2godot/          # Assets2Godot v0.8.2 (GPLv2) — habilitado em project.godot
+├── .github/workflows/            # godot-tests.yml (trava < 300 linhas + 22 suítes headless)
+├── addons/
+│   ├── assets2godot/             # Assets2Godot v0.8.2 (GPLv2) — habilitado em project.godot
+│   └── terrain_3d/               # Terrain3D v1.1.0-stable (GDExtension Win/Linux x86_64) — habilitado em project.godot
 ├── assets/                       # Assets .glb/.gltf Y-up + texturas VRAM Compressed (compress/mode=2) + audio .ogg
 │   ├── ENV_CoastProps/           # Props PBR da Mirror Coast (SM_CoastBarrier, SM_CoastCrate, SM_CoastPylon, SM_CoastRockCluster)
 │   ├── ENV_DesertCoast/          # Terreno/dunas, pedras de cobertura (SM_DesertDunes, SM_ShoreRocks)
@@ -27,7 +29,10 @@ res://
 │   ├── ENV_MothershipInterior/   # Bioma WFC 3: Hangar da Nave-Mãe + Reator (BACKDROP, FLOOR, 6 TILE_*.glb)
 │   ├── ENV_CryoGlacier/          # Bioma WFC 4: Geleira Criogênica + Aurora (BACKDROP, FLOOR, 6 TILE_*.glb)
 │   ├── ENV_VolcanicCaldera/      # Bioma WFC 5: Caldeira Vulcânica Obsidiana (BACKDROP, FLOOR, 6 TILE_*.glb)
-│   ├── textures/pbr/             # 7 packs PBR CC0 Poly Haven (Diffuse, nor_gl, Rough) cacheados por BiomeMaterialLibrary
+│   ├── textures/
+│   │   ├── pbr/                  # 7 packs PBR CC0 Poly Haven (Diffuse, nor_gl, Rough)
+│   │   ├── pbr_aaa/              # 9 packs PBR CC0 AmbientCG (Color, NormalGL, Roughness, AO, Metalness, Emission; VRAM Compressed)
+│   │   └── terrain3d/            # Texturas empacotadas RGBA (albedo_height + normal_rough+AO) via Terrain3DUtil.pack_image
 │   ├── SK_Isabela/               # SK_Isabela.glb (base protegida), SK_Isabela_Leeloo.glb (84 ossos, coroa de cabelo corrigida), FPS_Arms.glb
 │   ├── SK_Boss_Reaper/           # SK_Boss_Reaper.glb (rigado com 7 animações)
 │   ├── SK_Boss_Valkyrie/         # SK_Boss_Valkyrie.glb (rigado 84 ossos compatível com SK_Isabela_Anims + 11 animações; Anubis usa fallback)
@@ -39,26 +44,26 @@ res://
 │   ├── SM_Weapon_*/              # 7 slots: Pistol (1), Sniper (2), Shotgun (3), RocketLauncher (4), Katana (5), LaserGun (6), SMG (7)
 │   ├── audio/music/ & sfx/       # punk_rock_loop.ogg + 15+ SFX .ogg (com fallback procedural em ProceduralSFX)
 │   └── ui/main_menu_bg.png       # Arte do Menu Principal (mantida sem compressão destrutiva)
-├── blend_sources/                # Fontes .blend (rastreadas via Git LFS; .gdignore presente) + gen_biome_kits.py
+├── blend_sources/                # Fontes .blend (Git LFS; .gdignore presente), gen_biome_kits.py e upgrade_biome_props_aaa.py
 ├── data/game_balance.json        # Fonte única de verdade: arena, 5 biomas/WFC, player, 7 armas, pickups, droids, 4 mechs, bosses, skins, upgrades
 ├── docs/TRILHA_3_PLAN.md         # Especificação técnica da Trilha 3 + refs T-pose em docs/references/
 ├── scenes/
 │   ├── main_isabela_scene.tscn   # Cena showcase Fase 6 (PROIBIDO alterar sem pedido explícito)
 │   ├── test_fase1..5_*.tscn      # Cenas de validação das Fases 1-5 (PROIBIDO alterar)
 │   └── game/                     # main_menu, playable_arena, boss_sentinel, droid_small_enemy, droid_tall_enemy, mech_{leela,mike,stan,george}
-├── scripts/game/                 # 52 scripts modulares (TODOS estritamente < 300 linhas)
-├── shaders/                      # shallow_mirror_water.gdshader + M_ShallowMirrorWater.tres + 10 shaders biome_*.gdshader
-└── tests/                        # 21 suítes de testes headless Godot
+├── scripts/game/                 # 54 scripts modulares (TODOS estritamente < 300 linhas)
+├── shaders/                      # shallow_mirror_water, arena_water, M_ArenaWater, M_DesertSeabed, 10 biome_*.gdshader, 4 vfx_*.gdshader
+└── tests/                        # 22 suítes de testes headless Godot
 ```
 
 ### Módulos Principais (`scripts/game/*.gd`)
 | Grupo | Scripts e Responsabilidades |
 |---|---|
 | **Core & Dados** | `balance_db.gd`, `game_manager.gd`, `upgrade_system.gd`, `input_setup.gd`, `settings_manager.gd` (inclui `graphics_quality` `0..2` + `user://unlocks.cfg`) |
-| **Arena, Biomas WFC & Clima** | `arena_coordinator.gd` (`299`L), `biome_manager.gd` (`214`L, sorteio sem repetição a cada 5 ondas), `biome_arena_builder.gd` (`281`L, `MultiMesh` + colisores por `AABB` real do `.glb` + OBBs exatos), `wfc_solver.gd` (`293`L, `forced_open_cells` + `ensure_connectivity_and_doors` / `validate_connectivity`), `biome_material_library.gd` (`231`L, cache PBR/GLSL), `biome_weather_vfx.gd` (`160`L, micro-partículas nítidas sem fumaça/neblina), `ship_tractor_cutscene.gd` (`190`L), `day_night_cycle.gd` (`189`L, `1 min = 2h` + perfis sem fog), `arena_props.gd` (`261`L, `set_props_active()` + colisores em `SM_CoastRockCluster`), `explosive_barrel.gd`, `arena_electric_perimeter.gd`, `arena_elevators.gd` (`225`L, anti-esmagamento), `wave_spawner.gd` (`286`L, spawns OBB + física 3D) |
+| **Arena, Biomas WFC & Clima** | `arena_coordinator.gd` (`299`L), `biome_manager.gd` (`218`L, sorteio sem repetição a cada 5 ondas), `biome_arena_builder.gd` (`284`L, `MultiMesh` + colisores por `AABB` real do `.glb` + OBBs exatos), `biome_terrain3d_builder.gd` (heightmaps `FORMAT_RF` cacheados `Terrain3D v1.1.0` + triplanar + AO), `wfc_solver.gd` (`293`L, `forced_open_cells` + `ensure_connectivity_and_doors` / `validate_connectivity`), `biome_material_library.gd` (cache PBR AmbientCG/PolyHaven + GLSL), `biome_weather_vfx.gd` (`170`L, micro-partículas nítidas + `AAAVFXLibrary`), `ship_tractor_cutscene.gd` (`190`L), `day_night_cycle.gd` (sync `sun_direction` da água + `1 min = 2h`), `arena_props.gd` (`261`L, `set_props_active()` + colisores em `SM_CoastRockCluster`), `explosive_barrel.gd`, `arena_electric_perimeter.gd`, `arena_elevators.gd` (`225`L, anti-esmagamento), `wave_spawner.gd` (`286`L, spawns OBB + física 3D) |
 | **Player, Skins & Escudo** | `player_controller.gd` (`298`L, `shield_hp`), `player_skin_helper.gd` (`151`L, skins + `SM_Helmet_A/B` 30% escudo + ocultação do cabelo), `player_camera_rig.gd`, `player_animator.gd` (`299`L), `player_combat_helper.gd`, `fps_viewmodel.gd`, `fps_optic_helper.gd` |
 | **Armas & Pool `O(1)`** | `weapon_loadout.gd` (`292`L), `weapon_manager.gd` (`298`L), `weapon_pool_helper.gd` (pré-instancia as 7 armas TPS/FPS no boot), `projectile_controller.gd`, `pickup_crate.gd` |
-| **Inimigos, Bosses & VFX** | `enemy_droid.gd` (`296`L), `enemy_variants_helper.gd` (driver `AnimationPlayer` dos Mechs), `boss_sentinel.gd`, `boss_visuals_helper.gd`, `orbital_drop_pod.gd`, `weapon_vfx.gd` & `droid_destruction_vfx.gd` |
+| **Inimigos, Bosses & VFX** | `enemy_droid.gd` (`296`L), `enemy_variants_helper.gd` (driver `AnimationPlayer` dos Mechs), `boss_sentinel.gd`, `boss_visuals_helper.gd`, `orbital_drop_pod.gd`, `aaa_vfx_library.gd` (fogo/shockwave/muzzle AAA pré-aquecidos), `weapon_vfx.gd` & `droid_destruction_vfx.gd` |
 | **Áudio, HUD & UI** | `audio_manager.gd`, `procedural_sfx.gd`, `main_menu_controller.gd`, `dune_backdrop.gd`, `hud_controller.gd` (`297`L), `hud_boss_bar.gd`, `hud_radar.gd`, `hud_crosshair.gd`, `hud_weapon_bar.gd`, `upgrade_modal_ui.gd`, `pause_modal_ui.gd`, `game_over_modal_ui.gd`, `settings_modal_ui.gd` (`291`L), `skin_selector_modal_ui.gd`, `anim_library_loader.gd` |
 
 ---
@@ -130,5 +135,9 @@ Get-ChildItem scripts\game\*.gd | ForEach-Object {
     - Gerador Blender (`blend_sources/gen_biome_kits.py`) + **7 packs PBR CC0 Poly Haven** (`assets/textures/pbr/`) + **11 shaders GLSL `Forward+`** (`shallow_mirror_water.gdshader` + `10` `biome_*.gdshader` otimizados sem ALU excessivo);
     - **Estabilidade & Visibilidade Limpa:** removidos `fog_enabled`, `volumetric_fog_enabled` e nuvens de fumaça/neblina (`biome_weather_vfx.gd` mantém apenas micro-partículas nítidas); `WeaponPoolHelper.sanitize_fps_animations()` corrige rest pose degenerada de `ThumbDistal` em `FPS_Arms.glb`; zero eventos `nvlddmkm` 153 / `Basis` em soak `1920x1080` `Forward+`;
     - **Conectividade 100% & Fim do Clipping:** `TILE_Arch` conectado a sockets `"wall"`, `WFCSolver.ensure_connectivity_and_doors()` garante alcançabilidade BFS e conversão de bolsões com `3` paredes em arco/porta (`100` seeds validados), colisores dimensionados pela `AABB` real dos `.glb`, `SM_CoastRockCluster` com `StaticBody3D`, cápsula da jogadora `0,44 m` (`safe_margin = 0.04`) e `SpringArm3D` com `SphereShape3D` (`0,24 m`).
+  - **Sessão Atual (Água Física, `Terrain3D v1.1.0`, Assets CC0 `Assets2Godot` + Blender 5.2 & VFX AAA `<= 5,42 ms`):**
+    - **Água Física na Arena (`arena_water.gdshader`, `M_ArenaWater.tres`):** refração + Beer-Lambert (`IOR 1.333`, `SPECULAR = 0.25`), ruído gradiente analítico (`gnoise_grad`), ondas Gerstner, cáusticas Voronoi projetadas, menisco de contato e sync solar em `DayNightCycle` (`main_isabela_scene.tscn` / `M_ShallowMirrorWater.tres` preservados intactos);
+    - **`Terrain3D v1.1.0-stable` + `Assets2Godot` + Blender 5.2:** instalados binários Win/Linux em `addons/terrain_3d/`, `BiomeTerrain3DBuilder` com texturas empacotadas `Terrain3DUtil.pack_image` (triplanar + AO), `9` packs PBR AmbientCG (`pbr_aaa/`), `SM_CoastRockCluster.glb` e `TILE_*.glb` atualizados com rochas/props fotogramétricos Poly Haven em Blender 5.2;
+    - **Suite VFX AAA (`AAAVFXLibrary` + 4 `vfx_*.gdshader`):** explosões com fireball `GPUParticles3D` + onda de choque + marca radial suave, muzzle star-flash e fogo/emissores por bioma (`<= 5,42 ms` avg @ `1080p Forward+`, `22/22` suítes PASS).
 - **Próximas etapas planejadas:**
   - Adicionar modelo `.glb` final para `SK_Boss_Anubis` em `assets/` (seguindo `docs/TRILHA_3_PLAN.md` e `docs/references/`).

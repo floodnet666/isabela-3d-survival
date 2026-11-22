@@ -21,6 +21,7 @@ static func has_shared_cache() -> bool:
 
 static func warmup(scene_root: Node) -> void:
 	_ensure_shared_meshes()
+	preload("res://scripts/game/aaa_vfx_library.gd").warmup(scene_root)
 	if scene_root == null or not scene_root.is_inside_tree():
 		return
 	var p := Vector3(0.0, -50.0, 0.0)
@@ -75,6 +76,9 @@ static func spawn_muzzle_flash(scene_root: Node, pos: Vector3, col: Color) -> vo
 	if scene_root == null or not scene_root.is_inside_tree():
 		return
 	_ensure_shared_meshes()
+	if DisplayServer.get_name() != "headless":
+		preload("res://scripts/game/aaa_vfx_library.gd").spawn_aaa_muzzle_flash(scene_root, pos, col)
+		return
 	var l := OmniLight3D.new()
 	l.light_color = col
 	l.light_energy = 4.2

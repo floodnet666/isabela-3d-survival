@@ -158,3 +158,13 @@ static func build_weather(parent: Node3D, weather_type: String) -> Node3D:
 			return null
 
 	return root
+
+
+static func build_biome_vfx(parent: Node3D, biome_id: String, weather_type: String) -> Node3D:
+	var wnode := build_weather(parent, weather_type)
+	if parent != null and DisplayServer.get_name() != "headless":
+		var fx_root := Node3D.new()
+		fx_root.name = "BiomeAAAFX_" + biome_id
+		parent.add_child(fx_root)
+		preload("res://scripts/game/aaa_vfx_library.gd").spawn_biome_vfx(fx_root, biome_id)
+	return wnode

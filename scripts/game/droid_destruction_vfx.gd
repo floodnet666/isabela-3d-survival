@@ -9,7 +9,7 @@ static var _seeded := false
 static var _cache_ready := false
 static var _orb_mesh: SphereMesh
 static var _spark_mesh: BoxMesh
-static var _scorch_mesh: CylinderMesh
+static var _scorch_mesh: QuadMesh
 static var _scorch_mat: StandardMaterial3D
 static var _chunk_meshes: Dictionary = {}
 static var _chunk_shapes: Dictionary = {}
@@ -22,6 +22,7 @@ static func has_shared_cache() -> bool:
 
 static func warmup(scene_root: Node) -> void:
 	_ensure_shared_cache()
+	preload("res://scripts/game/aaa_vfx_library.gd").warmup(scene_root)
 	if scene_root == null or not scene_root.is_inside_tree():
 		return
 	spawn_explosion_burst(scene_root, Vector3(0.0, -50.0, 0.0), 1.5, Color(1.0, 0.55, 0.16), 4)
@@ -41,16 +42,20 @@ static func _ensure_shared_cache() -> void:
 	_orb_mesh.rings = 6
 	_spark_mesh = BoxMesh.new()
 	_spark_mesh.size = Vector3(0.035, 0.035, 0.22)
-	_scorch_mesh = CylinderMesh.new()
-	_scorch_mesh.top_radius = 1.0
-	_scorch_mesh.bottom_radius = 1.0
-	_scorch_mesh.height = 0.02
-	_scorch_mesh.radial_segments = 12
-	_scorch_mesh.rings = 1
+	_scorch_mesh = QuadMesh.new()
+	_scorch_mesh.size = Vector2(2.2, 2.2)
+	var sc_grad := Gradient.new()
+	sc_grad.set_offset(0, 0.0); sc_grad.set_color(0, Color(0.03, 0.02, 0.01, 0.62))
+	sc_grad.add_point(0.55, Color(0.05, 0.04, 0.03, 0.24))
+	sc_grad.set_offset(sc_grad.get_point_count() - 1, 1.0); sc_grad.set_color(sc_grad.get_point_count() - 1, Color(0.05, 0.04, 0.03, 0.0))
+	var sc_tex := GradientTexture2D.new()
+	sc_tex.gradient = sc_grad; sc_tex.width = 64; sc_tex.height = 64
+	sc_tex.fill = GradientTexture2D.FILL_RADIAL; sc_tex.fill_from = Vector2(0.5, 0.5); sc_tex.fill_to = Vector2(0.5, 0.0)
 	_scorch_mat = StandardMaterial3D.new()
 	_scorch_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_scorch_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_scorch_mat.albedo_color = Color(0.05, 0.05, 0.07, 0.58)
+	_scorch_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_scorch_mat.albedo_texture = sc_tex
 
 	for tag in ["small", "tall"]:
 		var sc := 1.25 if tag == "tall" else 0.95
@@ -107,22 +112,7 @@ static func spawn_explosion_burst(scene_root: Node, center: Vector3, radius: flo
 	ltw.tween_property(light, "light_energy", 0.0, 0.24)
 	ltw.tween_callback(light.queue_free)
 
-	var orb := MeshInstance3D.new()
-	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	orb.mesh = _orb_mesh
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(col.r, col.g, col.b, 0.45)
-	orb.material_override = mat
-	scene_root.add_child(orb)
-	orb.global_position = center
-	var tw := orb.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(orb, "scale", Vector3.ONE * radius, 0.16)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.18)
-	tw.chain().tween_callback(orb.queue_free)
+	preload("res://scripts/game/aaa_vfx_library.gd").spawn_aaa_explosion(scene_root, center, radius, col)
 
 	_spawn_spark_shower(scene_root, center, col, spark_count, radius)
 	_spawn_scorch_ring(scene_root, Vector3(center.x, 0.03, center.z), radius * 0.65)
@@ -203,13 +193,14 @@ static func _spawn_scorch_ring(scene_root: Node, floor_pos: Vector3, radius: flo
 	var disc := MeshInstance3D.new()
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	disc.mesh = _scorch_mesh
-	disc.scale = Vector3(radius, 1.0, radius)
+	disc.rotation_degrees.x = -90.0
+	disc.scale = Vector3(radius, radius, 1.0)
 	disc.material_override = _scorch_mat
 	scene_root.add_child(disc)
-	disc.global_position = floor_pos
+	disc.global_position = Vector3(floor_pos.x, maxf(0.08, floor_pos.y), floor_pos.z)
 	var tw := disc.create_tween()
-	tw.tween_interval(2.0)
-	tw.tween_property(disc, "scale", Vector3(0.01, 1.0, 0.01), 0.45)
+	tw.tween_interval(1.6)
+	tw.tween_property(disc, "scale", Vector3(0.01, 0.01, 1.0), 0.45)
 	tw.tween_callback(disc.queue_free)
 
 

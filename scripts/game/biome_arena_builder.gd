@@ -7,6 +7,7 @@ const ExplosiveBarrelRef := preload("res://scripts/game/explosive_barrel.gd")
 const WeatherVFXRef := preload("res://scripts/game/biome_weather_vfx.gd")
 const MaterialLibRef := preload("res://scripts/game/biome_material_library.gd")
 const ArenaElevatorsRef := preload("res://scripts/game/arena_elevators.gd")
+const Terrain3DBuilderRef := preload("res://scripts/game/biome_terrain3d_builder.gd")
 
 var current_biome_id: String = ""
 var _obstacle_obbs: Array[Dictionary] = []
@@ -81,7 +82,8 @@ func build_biome(biome_id: String, biome_cfg: Dictionary, root_cfg: Dictionary, 
 
 	var use_wfc := bool(biome_cfg.get("use_wfc", true))
 	if not use_wfc:
-		WeatherVFXRef.build_weather(_runtime_root, str(biome_cfg.get("weather", "")))
+		Terrain3DBuilderRef.build_terrain(_runtime_root, biome_id)
+		WeatherVFXRef.build_biome_vfx(_runtime_root, biome_id, str(biome_cfg.get("weather", "")))
 		return {"ok": true, "biome_id": biome_id, "tiles_placed": 0}
 
 	var grid_n := int(root_cfg.get("grid_size", 11))
@@ -137,7 +139,8 @@ func build_biome(biome_id: String, biome_cfg: Dictionary, root_cfg: Dictionary, 
 
 	_spawn_static_glb(asset_dir, "BACKDROP")
 	_spawn_static_glb(asset_dir, "FLOOR")
-	WeatherVFXRef.build_weather(_runtime_root, str(biome_cfg.get("weather", "")))
+	Terrain3DBuilderRef.build_terrain(_runtime_root, biome_id)
+	WeatherVFXRef.build_biome_vfx(_runtime_root, biome_id, str(biome_cfg.get("weather", "")))
 	_spawn_biome_lights(biome_id, biome_cfg)
 	_spawn_barrels(barrel_spots, rng_seed)
 	return {"ok": true, "biome_id": biome_id, "tiles_placed": grid_n * grid_n}

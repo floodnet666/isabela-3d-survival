@@ -137,6 +137,7 @@ func _apply_lighting() -> void:
 		_sun.light_color = base_lcol.lerp(_biome_sun_tint, 0.52)
 		var base_e := float(s["light_energy"]) * _biome_sun_mult
 		_sun.light_energy = minf(base_e, 0.45) if _biome_indoor else base_e
+		_sync_water_sun_direction()
 	if _env != null:
 		_env.ambient_light_energy = 0.58 if _biome_indoor else float(s["ambient"])
 		_env.glow_intensity = _biome_glow
@@ -153,6 +154,19 @@ func _apply_lighting() -> void:
 			_sky.sky_horizon_color = (s["sky_hor"] as Color) * _biome_sky_tint
 			_sky.ground_horizon_color = (s["sky_hor"] as Color) * _biome_sky_tint
 			_sky.ground_bottom_color = s["ground_bot"] as Color
+
+
+func _sync_water_sun_direction() -> void:
+	if _sun == null or not _sun.is_inside_tree():
+		return
+	var p := get_parent()
+	if p == null:
+		return
+	var wp := p.get_node_or_null("WaterPlane") as MeshInstance3D
+	if wp != null and wp.visible:
+		var mat := wp.get_active_material(0) as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("sun_direction", _sun.global_transform.basis.z.normalized())
 
 
 static func _sample_atmosphere(h: float) -> Dictionary:

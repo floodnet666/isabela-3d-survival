@@ -10,10 +10,11 @@ builds/
 *.log
 *.tmp
 
-# Blender autosave backups
+# Blender autosave backups & re-fetchable Poly Haven download cache
 *.blend1
 *.blend2
 *.blend@
+blend_sources/polyhaven_cache/
 
 # Assets2Godot runtime-downloaded client binaries (if downloaded by editor dock)
 addons/assets2godot/client/**/*.exe

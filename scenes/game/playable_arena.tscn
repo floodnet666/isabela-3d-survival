@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/arena_coordinator.gd" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/game/game_manager.gd" id="2_gm"]
@@ -10,7 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://rnv1ue2530lh" path="res://assets/SM_Ship/SM_Ship.glb" id="8_ship"]
 [ext_resource type="PackedScene" uid="uid://chu5j8np73ehh" path="res://assets/ENV_DesertCoast/SM_DesertDunes.glb" id="9_dunes"]
 [ext_resource type="PackedScene" uid="uid://bo6lsym45duor" path="res://assets/ENV_DesertCoast/SM_ShoreRocks.glb" id="10_rocks"]
-[ext_resource type="Material" path="res://shaders/M_ShallowMirrorWater.tres" id="11_water_mat"]
+[ext_resource type="Material" path="res://shaders/M_ArenaWater.tres" id="11_water_mat"]
+[ext_resource type="Material" path="res://shaders/M_DesertSeabed.tres" id="12_seabed_mat"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.055, 0.085, 0.175, 1)
@@ -47,8 +48,11 @@ fog_sky_affect = 0.65
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_water"]
 size = Vector2(300, 300)
-subdivide_width = 32
-subdivide_depth = 32
+subdivide_width = 96
+subdivide_depth = 96
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_seabed"]
+size = Vector2(300, 300)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(120, 1, 120)
@@ -68,11 +72,17 @@ light_energy = 2.15
 shadow_enabled = true
 
 [node name="WaterPlane" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -40)
 mesh = SubResource("PlaneMesh_water")
 surface_material_override/0 = ExtResource("11_water_mat")
 
 [node name="ENV_DesertCoast" type="Node3D" parent="."]
+
+[node name="SandSeabed" type="MeshInstance3D" parent="ENV_DesertCoast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -40)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_seabed")
+surface_material_override/0 = ExtResource("12_seabed_mat")
 
 [node name="SM_DesertDunes" parent="ENV_DesertCoast" instance=ExtResource("9_dunes")]
 

@@ -16,4 +16,4 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/assets2godot/plugin.cfg")
+enabled=PackedStringArray("res://addons/assets2godot/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
