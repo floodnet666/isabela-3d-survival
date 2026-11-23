@@ -11,6 +11,7 @@ const DuneBackdropRef := preload("res://scripts/game/dune_backdrop.gd")
 const ARENA_SCENE_PATH := "res://scenes/game/playable_arena.tscn"
 
 var _play_btn: Button
+var _explore_btn: Button
 var _skin_btn: Button
 var _settings_btn: Button
 var _howto_btn: Button
@@ -18,6 +19,7 @@ var _quit_btn: Button
 var _fullscreen_btn: Button
 var _settings_modal: SettingsModalRef
 var _skin_modal: ColorRect
+var _explore_modal: ColorRect
 var _howto_panel: ColorRect
 var _howto_close_btn: Button
 var _audio: AudioManagerRef
@@ -38,6 +40,8 @@ func _ready() -> void:
 func ensure_built() -> void:
 	_ensure_ui()
 
+func get_explore_button() -> Button:
+	return _explore_btn
 
 func get_menu_buttons() -> Array[Button]:
 	var arr: Array[Button] = []
@@ -46,13 +50,13 @@ func get_menu_buttons() -> Array[Button]:
 			arr.append(b)
 	return arr
 
-
 func is_settings_open() -> bool:
 	return _settings_modal != null and _settings_modal.visible
 
-
 func is_howto_open() -> bool:
 	return _howto_panel != null and _howto_panel.visible
+func is_explore_modal_open() -> bool:
+	return _explore_modal != null and _explore_modal.visible
 
 
 func _ensure_ui() -> void:
@@ -74,6 +78,8 @@ func _ensure_ui() -> void:
 	_skin_modal = preload("res://scripts/game/skin_selector_modal_ui.gd").new()
 	_skin_modal.closed.connect(_on_submodal_closed)
 	add_child(_skin_modal)
+	_explore_modal = preload("res://scripts/game/explore_launch_modal_ui.gd").new(); _explore_modal.name = "ExploreLaunchModal"
+	_explore_modal.closed.connect(_on_submodal_closed); add_child(_explore_modal)
 
 
 func _build_title_and_menu() -> void:
@@ -116,6 +122,10 @@ func _build_title_and_menu() -> void:
 	_play_btn = _make_menu_button("INICIAR MISSÃO", true)
 	_play_btn.pressed.connect(_on_play_pressed)
 	vbox.add_child(_play_btn)
+
+	_explore_btn = _make_menu_button("MODO EXPLORAÇÃO", true)
+	_explore_btn.pressed.connect(_on_explore_pressed)
+	vbox.add_child(_explore_btn)
 
 	_skin_btn = _make_menu_button("VISUAL & ARQUÉTIPOS", false)
 	_skin_btn.pressed.connect(func() -> void:
@@ -169,13 +179,11 @@ func _sync_fullscreen_label() -> void:
 	var is_fs := bool(SettingsManagerRef.get_val("fullscreen"))
 	_fullscreen_btn.text = "JANELA [F11]" if is_fs else "TELA CHEIA [F11]"
 
-
 func toggle_fullscreen() -> void:
 	var next_fs := not bool(SettingsManagerRef.get_val("fullscreen"))
 	SettingsManagerRef.set_val("fullscreen", next_fs, true)
 	SettingsManagerRef.apply_video()
 	_sync_fullscreen_label()
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -268,17 +276,17 @@ func _setup_audio() -> void:
 	SettingsManagerRef.apply_audio(get_tree())
 	_audio.start_music()
 
-
 func _on_play_pressed() -> void:
 	if is_inside_tree():
 		get_tree().paused = false
 		get_tree().change_scene_to_file(ARENA_SCENE_PATH)
+func _on_explore_pressed() -> void:
+	if _explore_modal != null: _explore_modal.call("open")
 func _on_settings_pressed() -> void:
 	if _settings_modal != null: _settings_modal.open()
 func _on_howto_pressed() -> void:
-	if _howto_panel != null:
-		_howto_panel.visible = true
-		if _howto_close_btn != null and is_inside_tree(): _howto_close_btn.grab_focus()
+	if _howto_panel != null: _howto_panel.visible = true
+	if _howto_panel != null and _howto_close_btn != null and is_inside_tree(): _howto_close_btn.grab_focus()
 func _on_submodal_closed() -> void:
 	if _howto_panel != null: _howto_panel.visible = false
 	_sync_fullscreen_label()

@@ -3,6 +3,7 @@ extends ColorRect
 ## Complete In-Game Pause modal with Resume, Settings, Restart, Main Menu, and active upgrade summary.
 
 signal resume_requested()
+signal save_requested()
 signal settings_requested()
 signal restart_requested()
 signal menu_requested()
@@ -10,6 +11,7 @@ signal menu_requested()
 var _stats_lbl: Label
 var _upgrades_lbl: Label
 var _resume_btn: Button
+var _save_btn: Button
 var _settings_btn: Button
 var _restart_btn: Button
 var _menu_btn: Button
@@ -81,6 +83,11 @@ func ensure_built() -> void:
 	_resume_btn.pressed.connect(func() -> void: resume_requested.emit())
 	v.add_child(_resume_btn)
 
+	_save_btn = _make_btn("SALVAR EXPLORAÇÃO")
+	_save_btn.visible = false
+	_save_btn.pressed.connect(func() -> void: save_requested.emit())
+	v.add_child(_save_btn)
+
 	_settings_btn = _make_btn("CONFIGURAÇÕES")
 	_settings_btn.pressed.connect(func() -> void: settings_requested.emit())
 	v.add_child(_settings_btn)
@@ -116,6 +123,16 @@ func hide_modal() -> void:
 func focus_default() -> void:
 	if is_inside_tree() and _resume_btn != null:
 		_resume_btn.grab_focus()
+
+
+func set_save_enabled(enabled: bool) -> void:
+	ensure_built()
+	if _save_btn != null:
+		_save_btn.visible = enabled
+
+
+func get_save_button() -> Button:
+	return _save_btn
 
 
 func get_buttons() -> Array[Button]:

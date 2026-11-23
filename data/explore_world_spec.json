@@ -1,0 +1,275 @@
+{
+  "world_name": "blade_runner_wasteland",
+  "seed": "BR2049_SECTOR_07",
+  "world_scale_m": 4096.0,
+  "world_bounds_half_m": 2048.0,
+  "sea_level_m": -12.0,
+  "terrain": {
+    "continentalness_spline": [
+      [-1.0, -14.0],
+      [-0.55, -2.0],
+      [-0.15, 5.5],
+      [0.25, 14.0],
+      [0.65, 28.0],
+      [1.0, 48.0]
+    ],
+    "erosion_spline": [
+      [-1.0, 1.15],
+      [0.05, 0.55],
+      [1.0, 0.20]
+    ],
+    "continental_scale_m": 420.0,
+    "erosion_scale_m": 260.0,
+    "ridge_weight": 26.0,
+    "ridge_scale_m": 195.0,
+    "river_depth_m": 7.5,
+    "river_width_m": 0.048,
+    "river_scale_m": 360.0,
+    "temp_scale_m": 1350.0,
+    "moisture_scale_m": 1180.0,
+    "micro_detail_m": 1.6,
+    "max_slope_scatter_deg": 33.0
+  },
+  "lod": {
+    "chunk_size_m": 64.0,
+    "lod0_radius_chunks": 2,
+    "lod1_radius_chunks": 5,
+    "lod2_radius_chunks": 13,
+    "skirt_depth_fraction": 0.10,
+    "camera_far_m": 1100.0
+  },
+  "biomes": [
+    {
+      "id": "desert_coast",
+      "label": "Costa do Deserto • Oásis",
+      "color_rgb": [212, 168, 102],
+      "temp_range": [0.60, 1.0],
+      "moisture_range": [0.46, 1.0],
+      "elevation_range": [-11.5, 24.0],
+      "splat_channel": 0,
+      "weather": "",
+      "sky_zenith_rgb": [140, 178, 224],
+      "sky_horizon_rgb": [238, 198, 142],
+      "fog_rgb": [228, 192, 142],
+      "fog_density": 0.0012,
+      "scatter_layers": [
+        { "id": "palm_tree", "density_per_chunk": 10, "min_scale": 0.85, "max_scale": 1.25, "max_slope_deg": 24.0, "water_margin_m": 0.4, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "oasis_reeds", "density_per_chunk": 14, "min_scale": 0.85, "max_scale": 1.35, "max_slope_deg": 28.0, "water_margin_m": 0.1, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "shore_rocks", "density_per_chunk": 10, "min_scale": 0.80, "max_scale": 1.45, "max_slope_deg": 32.0, "water_margin_m": 0.2, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "rock_cluster_a", "density_per_chunk": 12, "min_scale": 0.85, "max_scale": 1.60, "max_slope_deg": 32.0, "water_margin_m": 0.8, "avoid_roads": true, "avoid_settlements": true }
+      ]
+    },
+    {
+      "id": "sand_dunes_pyramid",
+      "label": "Dunas da Pirâmide Solar",
+      "color_rgb": [218, 152, 76],
+      "temp_range": [0.60, 1.0],
+      "moisture_range": [0.22, 0.45],
+      "elevation_range": [-6.0, 48.0],
+      "splat_channel": 1,
+      "weather": "sandstorm",
+      "sky_zenith_rgb": [196, 138, 68],
+      "sky_horizon_rgb": [242, 178, 92],
+      "fog_rgb": [232, 166, 86],
+      "fog_density": 0.0018,
+      "scatter_layers": [
+        { "id": "pyramid_landmark", "density_per_chunk": 1, "min_scale": 0.85, "max_scale": 1.15, "max_slope_deg": 18.0, "water_margin_m": 2.0, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "sandstone_obelisk", "density_per_chunk": 3, "min_scale": 0.85, "max_scale": 1.20, "max_slope_deg": 24.0, "water_margin_m": 1.2, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "rock_cluster_a", "density_per_chunk": 18, "min_scale": 0.85, "max_scale": 1.75, "max_slope_deg": 32.0, "water_margin_m": 0.8, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "dead_tree", "density_per_chunk": 3, "min_scale": 0.80, "max_scale": 1.15, "max_slope_deg": 22.0, "water_margin_m": 1.2, "avoid_roads": true, "avoid_settlements": true }
+      ]
+    },
+    {
+      "id": "cryo_glacier",
+      "label": "Montanhas & Geleira Criogênica",
+      "color_rgb": [188, 224, 246],
+      "temp_range": [0.0, 0.31],
+      "moisture_range": [0.24, 1.0],
+      "elevation_range": [-4.0, 140.0],
+      "splat_channel": 2,
+      "weather": "blizzard",
+      "sky_zenith_rgb": [64, 118, 186],
+      "sky_horizon_rgb": [174, 212, 238],
+      "fog_rgb": [178, 212, 236],
+      "fog_density": 0.0016,
+      "scatter_layers": [
+        { "id": "frozen_pine", "density_per_chunk": 14, "min_scale": 0.85, "max_scale": 1.35, "max_slope_deg": 28.0, "water_margin_m": 1.0, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "ice_spire", "density_per_chunk": 8, "min_scale": 0.80, "max_scale": 1.40, "max_slope_deg": 33.0, "water_margin_m": 1.0, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "cryo_crystal", "density_per_chunk": 6, "min_scale": 0.85, "max_scale": 1.30, "max_slope_deg": 30.0, "water_margin_m": 1.0, "avoid_roads": true, "avoid_settlements": true }
+      ]
+    },
+    {
+      "id": "volcanic_caldera",
+      "label": "Caldeira Vulcânica Obsidiana",
+      "color_rgb": [72, 42, 36],
+      "temp_range": [0.60, 1.0],
+      "moisture_range": [0.0, 0.21],
+      "elevation_range": [-4.0, 120.0],
+      "splat_channel": 3,
+      "weather": "embers",
+      "sky_zenith_rgb": [86, 44, 38],
+      "sky_horizon_rgb": [188, 78, 36],
+      "fog_rgb": [132, 58, 36],
+      "fog_density": 0.0018,
+      "scatter_layers": [
+        { "id": "basalt_column", "density_per_chunk": 14, "min_scale": 0.85, "max_scale": 1.45, "max_slope_deg": 32.0, "water_margin_m": 1.0, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "obsidian_spire", "density_per_chunk": 6, "min_scale": 0.80, "max_scale": 1.35, "max_slope_deg": 33.0, "water_margin_m": 1.0, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "magma_vent", "density_per_chunk": 5, "min_scale": 0.85, "max_scale": 1.25, "max_slope_deg": 24.0, "water_margin_m": 1.2, "avoid_roads": true, "avoid_settlements": true }
+      ]
+    },
+    {
+      "id": "mothership_wreck",
+      "label": "Destroços da Nave-Mãe",
+      "color_rgb": [96, 124, 148],
+      "temp_range": [0.0, 0.59],
+      "moisture_range": [0.0, 0.23],
+      "elevation_range": [-4.0, 65.0],
+      "splat_channel": 4,
+      "weather": "ship_sparks",
+      "sky_zenith_rgb": [56, 86, 118],
+      "sky_horizon_rgb": [128, 174, 198],
+      "fog_rgb": [112, 158, 182],
+      "fog_density": 0.0017,
+      "scatter_layers": [
+        { "id": "mothership_pylon", "density_per_chunk": 7, "min_scale": 0.85, "max_scale": 1.25, "max_slope_deg": 26.0, "water_margin_m": 1.0, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "crash_hull", "density_per_chunk": 4, "min_scale": 0.85, "max_scale": 1.20, "max_slope_deg": 24.0, "water_margin_m": 1.2, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "streetlamp", "density_per_chunk": 3, "min_scale": 0.90, "max_scale": 1.10, "max_slope_deg": 22.0, "water_margin_m": 1.0, "avoid_roads": false, "avoid_settlements": false }
+      ]
+    },
+    {
+      "id": "forest_wasteland",
+      "label": "Floresta Árida & Clareiras",
+      "color_rgb": [76, 118, 62],
+      "temp_range": [0.32, 0.59],
+      "moisture_range": [0.56, 1.0],
+      "elevation_range": [-4.0, 56.0],
+      "splat_channel": 5,
+      "weather": "",
+      "sky_zenith_rgb": [108, 152, 148],
+      "sky_horizon_rgb": [182, 206, 172],
+      "fog_rgb": [162, 188, 154],
+      "fog_density": 0.0014,
+      "scatter_layers": [
+        { "id": "pine_tree", "density_per_chunk": 20, "min_scale": 0.85, "max_scale": 1.40, "max_slope_deg": 28.0, "water_margin_m": 0.8, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "forest_bush", "density_per_chunk": 24, "min_scale": 0.80, "max_scale": 1.35, "max_slope_deg": 30.0, "water_margin_m": 0.6, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "mossy_boulder", "density_per_chunk": 10, "min_scale": 0.85, "max_scale": 1.50, "max_slope_deg": 32.0, "water_margin_m": 0.8, "avoid_roads": true, "avoid_settlements": true }
+      ]
+    },
+    {
+      "id": "ruined_concrete_sprawl",
+      "label": "Ruínas Blade Runner",
+      "color_rgb": [126, 92, 68],
+      "temp_range": [0.32, 0.59],
+      "moisture_range": [0.24, 0.55],
+      "elevation_range": [-4.0, 48.0],
+      "splat_channel": 6,
+      "weather": "",
+      "sky_zenith_rgb": [182, 112, 54],
+      "sky_horizon_rgb": [234, 140, 52],
+      "fog_rgb": [218, 128, 48],
+      "fog_density": 0.0016,
+      "scatter_layers": [
+        { "id": "rock_cluster_b", "density_per_chunk": 20, "min_scale": 0.80, "max_scale": 1.65, "max_slope_deg": 32.0, "water_margin_m": 0.8, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "streetlamp", "density_per_chunk": 3, "min_scale": 0.90, "max_scale": 1.10, "max_slope_deg": 20.0, "water_margin_m": 1.0, "avoid_roads": false, "avoid_settlements": false },
+        { "id": "billboard_ruin", "density_per_chunk": 2, "min_scale": 0.85, "max_scale": 1.15, "max_slope_deg": 18.0, "water_margin_m": 1.2, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "dead_tree", "density_per_chunk": 6, "min_scale": 0.75, "max_scale": 1.20, "max_slope_deg": 24.0, "water_margin_m": 1.2, "avoid_roads": true, "avoid_settlements": true },
+        { "id": "wrecked_spinner", "density_per_chunk": 2, "min_scale": 0.95, "max_scale": 1.08, "max_slope_deg": 16.0, "water_margin_m": 1.5, "avoid_roads": false, "avoid_settlements": true }
+      ]
+    },
+    {
+      "id": "toxic_ash_basin",
+      "label": "Bacia Tóxica Submersa",
+      "color_rgb": [52, 34, 24],
+      "temp_range": [0.0, 1.0],
+      "moisture_range": [0.0, 1.0],
+      "elevation_range": [-60.0, -11.5],
+      "splat_channel": 3,
+      "weather": "",
+      "scatter_layers": [
+        { "id": "rock_cluster_a", "density_per_chunk": 14, "min_scale": 0.85, "max_scale": 1.65, "max_slope_deg": 30.0, "water_margin_m": 0.5, "avoid_roads": true, "avoid_settlements": true }
+      ]
+    }
+  ],
+  "settlements": {
+    "cell_size_m": 280.0,
+    "spawn_probability": 0.78,
+    "plateau_radius_m": 46.0,
+    "blend_radius_m": 36.0,
+    "road_width_m": 7.5,
+    "wfc_grid_size": 6,
+    "wfc_tiles": [
+      { "id": "monolith_tower", "weight": 1.1, "allowed_neighbors": ["monolith_tower", "spire_tower", "avenue", "rubble_plaza"] },
+      { "id": "rotunda_ruin", "weight": 0.9, "allowed_neighbors": ["rotunda_ruin", "avenue", "rubble_plaza", "ruined_block"] },
+      { "id": "ruined_block", "weight": 3.2, "allowed_neighbors": ["rotunda_ruin", "ruined_block", "spire_tower", "avenue", "rubble_plaza"] },
+      { "id": "spire_tower", "weight": 1.8, "allowed_neighbors": ["monolith_tower", "ruined_block", "spire_tower", "avenue", "rubble_plaza"] },
+      { "id": "avenue", "weight": 3.6, "allowed_neighbors": ["monolith_tower", "rotunda_ruin", "ruined_block", "spire_tower", "avenue", "rubble_plaza"] },
+      { "id": "rubble_plaza", "weight": 2.6, "allowed_neighbors": ["monolith_tower", "rotunda_ruin", "ruined_block", "spire_tower", "avenue", "rubble_plaza"] }
+    ]
+  },
+  "atmosphere": {
+    "sky_zenith_rgb": [196, 122, 54],
+    "sky_horizon_rgb": [236, 138, 44],
+    "fog_rgb": [224, 128, 44],
+    "fog_density": 0.0022,
+    "celestial_rgb": [255, 224, 152],
+    "cloud_coverage": 0.50,
+    "star_intensity": 0.0
+  },
+  "encounters": {
+    "despawn_distance_m": 78.0,
+    "spawn_min_dist_m": 18.0,
+    "spawn_max_dist_m": 34.0,
+    "hot_garrison_cooldown_s": 90.0,
+    "zones": {
+      "cold_zone": {
+        "label": "ZONA FRIA • TERRA SELVAGEM",
+        "threat_level": 1,
+        "min_settlement_blend": 0.0,
+        "spawn_interval_s": 20.0,
+        "max_active": 3,
+        "garrison_count": 0,
+        "hp_multiplier": 0.85,
+        "damage_multiplier": 0.85,
+        "crate_drop_bonus": 0.0,
+        "pool": [
+          { "id": "droid_small", "weight": 0.78 },
+          { "id": "droid_tall", "weight": 0.22 }
+        ]
+      },
+      "border_zone": {
+        "label": "ZONA DE TRANSIÇÃO • PERIFERIA",
+        "threat_level": 2,
+        "min_settlement_blend": 0.15,
+        "spawn_interval_s": 13.0,
+        "max_active": 5,
+        "garrison_count": 1,
+        "hp_multiplier": 1.05,
+        "damage_multiplier": 1.0,
+        "crate_drop_bonus": 0.10,
+        "pool": [
+          { "id": "droid_small", "weight": 0.45 },
+          { "id": "droid_tall", "weight": 0.40 },
+          { "id": "mech_leela", "weight": 0.15 }
+        ]
+      },
+      "hot_zone": {
+        "label": "ZONA QUENTE • RUÍNA HOSTIL",
+        "threat_level": 3,
+        "min_settlement_blend": 0.55,
+        "spawn_interval_s": 7.5,
+        "max_active": 8,
+        "garrison_count": 3,
+        "hp_multiplier": 1.35,
+        "damage_multiplier": 1.20,
+        "crate_drop_bonus": 0.25,
+        "pool": [
+          { "id": "droid_tall", "weight": 0.34 },
+          { "id": "mech_leela", "weight": 0.28 },
+          { "id": "mech_mike", "weight": 0.20 },
+          { "id": "mech_stan", "weight": 0.12 },
+          { "id": "mech_george", "weight": 0.06 }
+        ]
+      }
+    }
+  }
+}

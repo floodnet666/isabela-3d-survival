@@ -25,6 +25,10 @@ AMBIENTCG_IDS = [
     ("Bricks106A", "1K-JPG"),
     ("CorrugatedSteel009", "1K-JPG"),
     ("Metal064", "1K-JPG"),
+    ("Grass004", "1K-JPG"),
+    ("Ground048", "1K-JPG"),
+    ("Bark012", "1K-JPG"),
+    ("Concrete034", "1K-JPG"),
 ]
 
 KEEP_SUFFIXES = (

@@ -39,6 +39,9 @@ uniform float ripple_freq : hint_range(1.0, 40.0) = 20.0;
 uniform float ripple_speed : hint_range(0.0, 10.0) = 2.8;
 uniform float ripple_radius : hint_range(0.2, 6.0) = 1.65;
 uniform float ripple_damping : hint_range(0.1, 4.0) = 1.35;
+uniform vec2 impact_center = vec2(999.0, 999.0);
+uniform float impact_age = 99.0;
+uniform float impact_strength = 0.0;
 
 group_uniforms Contact_Foam;
 uniform vec3 foam_color : source_color = vec3(0.84, 0.89, 0.92);
@@ -148,6 +151,29 @@ vec2 concentric_grad(vec2 p, vec2 center, float t, float organic_warp) {
 	return (d / raw_dist) * deriv;
 }
 
+// --- Onda de Impacto Propagante (Salto / Pouso / Dash) ---
+vec2 impact_wave(vec2 p, vec2 center, float age, float strength, float organic_warp, out float out_foam) {
+	out_foam = 0.0;
+	if (age < 0.0 || age >= 1.35 || strength <= 0.01) {
+		return vec2(0.0);
+	}
+	vec2 d = p - center;
+	float raw_dist = length(d);
+	if (raw_dist < 0.02 || raw_dist > 7.5) {
+		return vec2(0.0);
+	}
+	float ring_r = 0.18 + age * 4.4;
+	float dist = raw_dist + organic_warp * 0.045;
+	float delta_r = dist - ring_r;
+	float env = exp(-delta_r * delta_r * 5.2) * exp(-age * 1.85) * clamp(strength, 0.5, 2.0);
+	if (env < 0.01) {
+		return vec2(0.0);
+	}
+	out_foam = smoothstep(0.16, 0.72, env) * 0.72;
+	float deriv = cos(delta_r * 13.5) * 0.22 * env;
+	return (d / raw_dist) * deriv;
+}
+
 // --- Causticas Celulares (Voronoi Suave) ---
 float voronoi_cell(vec2 x) {
 	vec2 n = floor(x);
@@ -202,6 +228,13 @@ vec3 view_pos_from_depth(vec2 uv, float raw_depth, mat4 inv_proj) {
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 disp = swell_displacement(wp.xz, TIME);
+	if (impact_age >= 0.0 && impact_age < 1.35 && impact_strength > 0.01) {
+		float ir = length(wp.xz - impact_center);
+		float ring_r = 0.18 + impact_age * 4.4;
+		float dr = ir - ring_r;
+		float env = exp(-dr * dr * 5.2) * exp(-impact_age * 1.85) * clamp(impact_strength, 0.5, 2.0);
+		disp.y += sin(dr * 13.5) * 0.028 * env;
+	}
 	VERTEX += (inverse(MODEL_MATRIX) * vec4(disp, 0.0)).xyz;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -228,6 +261,8 @@ void fragment() {
 	grad += concentric_grad(p, ripple_center_1, TIME + 0.35, warp);
 	grad += concentric_grad(p, ripple_center_2, TIME + 0.80, warp);
 	grad += concentric_grad(p, ripple_center_3, TIME + 1.25, warp);
+	float impact_foam = 0.0;
+	grad += impact_wave(p, impact_center, impact_age, impact_strength, warp, impact_foam);
 
 	vec3 world_n = normalize(vec3(-grad.x, 1.0, -grad.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
@@ -276,8 +311,8 @@ void fragment() {
 		caustics = vec3(cr, cg, cb) * caustic_strength * c_depth_mask * sun_vis;
 	}
 
-	vec3 lit_bed = screen_col * (vec3(1.0) + caustics * 1.8);
-	vec3 refracted = mix(water_volume, lit_bed, transmittance * 0.88);
+	vec3 lit_bed = screen_col * vec3(0.68, 0.86, 1.0) * (vec3(1.0) + caustics * 1.8);
+	vec3 refracted = mix(water_volume, lit_bed, transmittance * 0.45);
 
 	// --- Subsurface Scattering nas cristas e inclinacoes contra a luz ---
 	vec3 view_dir_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
@@ -291,10 +326,11 @@ void fragment() {
 	float contact_foam = smoothstep(0.46, 0.84, edge_ratio * 0.85 + (foam_noise - 0.5) * 0.75)
 		* contact_foam_amount * step(0.002, vertical_depth);
 	float crest_foam = smoothstep(0.45, 0.78, length(grad) + (foam_noise - 0.5) * 0.25) * 0.28;
-	float foam = clamp(contact_foam + crest_foam, 0.0, 1.0);
+	float foam = clamp(contact_foam + crest_foam + impact_foam, 0.0, 1.0);
 
 	// --- Composicao PBR com Conservacao de Energia ---
-	EMISSION = (refracted + sss) * (1.0 - fresnel) * (1.0 - foam);
+	float refl_fresnel = max(fresnel, 0.09);
+	EMISSION = (refracted + sss) * (1.0 - refl_fresnel) * (1.0 - foam);
 	ALBEDO = mix(water_volume * 0.10, foam_color, foam);
 	METALLIC = 0.0;
 	SPECULAR = mix(0.25, 0.05, foam);

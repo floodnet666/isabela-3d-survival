@@ -47,6 +47,11 @@ var _leap_target: Vector3 = Vector3.ZERO
 var _pending_attack: String = ""
 var _knockback_vel: Vector3 = Vector3.ZERO
 var _vis: Dictionary = {}
+var _ground_sampler: Callable = Callable()
+
+
+func set_ground_sampler(fn: Callable) -> void:
+	_ground_sampler = fn
 
 
 func _ready() -> void:
@@ -97,6 +102,12 @@ func _physics_process(delta: float) -> void:
 	_knockback_vel = _knockback_vel.move_toward(Vector3.ZERO, 16.0 * delta)
 	velocity.x += _knockback_vel.x; velocity.z += _knockback_vel.z
 	move_and_slide()
+	if _ground_sampler.is_valid():
+		var gs: Variant = _ground_sampler.call(global_position.x, global_position.z)
+		if gs is Dictionary and gs.has("height_m"):
+			var gy := float(gs["height_m"])
+			if global_position.y < gy - 0.05:
+				global_position.y = gy; velocity.y = maxf(0.0, velocity.y)
 	BossVisualsRef.tick_visual(_vis, delta, self, turn_rate, _pending_attack, _state_timer, _impact_timer)
 
 
@@ -152,7 +163,12 @@ func _finish_guard_or_blink() -> void:
 		if _player != null and is_instance_valid(_player):
 			var old_pos := global_position
 			var back := _player.global_transform.basis.z.normalized() * 3.0
-			global_position = _player.global_position + Vector3(back.x, 0.2, back.z)
+			var dest := _player.global_position + Vector3(back.x, 0.2, back.z)
+			if _ground_sampler.is_valid():
+				var gs: Variant = _ground_sampler.call(dest.x, dest.z)
+				if gs is Dictionary and gs.has("height_m"):
+					dest.y = maxf(dest.y, float(gs["height_m"]) + 0.15)
+			global_position = dest
 			BossVisualsRef.spawn_blink_vfx(get_tree().current_scene if is_inside_tree() else null, old_pos, global_position)
 			_pending_attack = "melee"; _execute_attack((_player.global_position - global_position).normalized())
 	state = BossState.CHASE

@@ -98,7 +98,7 @@ static func _get_biome_spec(biome_id: String) -> Dictionary:
 	match biome_id:
 		"desert_coast":
 			return {
-				"base_tex": "Ground054", "base_tint": Color(0.55, 0.56, 0.58), "base_uv": 0.14,
+				"base_tex": "Ground054", "base_tint": Color(0.32, 0.42, 0.48), "base_uv": 0.14,
 				"cliff_tex": "Rock061", "cliff_tint": Color(0.86, 0.80, 0.72), "cliff_uv": 0.10,
 				"slope": 7.5,
 			}

@@ -125,20 +125,16 @@ func get_effective_dash_cooldown() -> float:
 
 
 func compute_move_speed(sprinting: bool, aiming: bool, world_y: float) -> float:
-	return PlayerCombatRef.compute_move_speed(_cfg, _upgrades, _loadout, sprinting, aiming, world_y, float(_archetype.get("move_speed_mult", 1.0)))
-
+	var in_w := (1 if PlayerCombatRef.is_in_shallow_water(self, _cfg) else 0) if bool(get_meta("unbounded_movement", false)) else -1
+	return PlayerCombatRef.compute_move_speed(_cfg, _upgrades, _loadout, sprinting, aiming, world_y, float(_archetype.get("move_speed_mult", 1.0)), in_w)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_dead or get_tree().paused:
-		return
+	if is_dead or get_tree().paused: return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and _cam_rig != null:
 		_cam_rig.apply_mouse_delta((event as InputEventMouseMotion).relative)
-	elif event.is_action_pressed("toggle_view"):
-		toggle_view_mode()
-	elif event.is_action_pressed("toggle_fps_centered"):
-		toggle_fps_centered()
-	else:
-		PlayerCombatRef.handle_slot_input(event, _loadout, _weapon_mgr)
+	elif event.is_action_pressed("toggle_view"): toggle_view_mode()
+	elif event.is_action_pressed("toggle_fps_centered"): toggle_fps_centered()
+	else: PlayerCombatRef.handle_slot_input(event, _loadout, _weapon_mgr)
 
 
 func _physics_process(delta: float) -> void:
@@ -259,7 +255,7 @@ func _handle_movement(delta: float) -> void:
 		_jump_buffer_left = float(_cfg.get("jump_buffer_time_s", 0.12))
 	if is_on_floor():
 		_coyote_left = float(_cfg.get("coyote_time_s", 0.14))
-		if not _was_on_floor and global_position.y <= float(_cfg.get("shallow_water_max_y_m", 0.08)):
+		if not _was_on_floor and PlayerCombatRef.is_in_shallow_water(self, _cfg):
 			water_ripple_emitted.emit(global_position, 1.2)
 	_was_on_floor = is_on_floor()
 
@@ -279,7 +275,7 @@ func _handle_movement(delta: float) -> void:
 
 	move_and_slide()
 	PlayerCombatRef.clamp_to_arena(self, _db)
-	if is_on_floor() and global_position.y <= float(_cfg.get("shallow_water_max_y_m", 0.08)):
+	if is_on_floor() and PlayerCombatRef.is_in_shallow_water(self, _cfg):
 		_water_step_accum += Vector2(velocity.x, velocity.z).length() * delta
 		var step_m := float(_cfg.get("water_ripple_step_distance_m", 0.38))
 		if _water_step_accum >= step_m:

@@ -110,7 +110,7 @@ static func _spawn_accent_layer(root: Node3D, cfg: Dictionary) -> void:
 	root.add_child(p)
 
 
-static func build_weather(parent: Node3D, weather_type: String) -> Node3D:
+static func build_weather(parent: Node3D, weather_type: String, include_volcano_plume: bool = true) -> Node3D:
 	if DisplayServer.get_name() == "headless" or parent == null or weather_type.is_empty():
 		return null
 	var root := Node3D.new()
@@ -127,25 +127,26 @@ static func build_weather(parent: Node3D, weather_type: String) -> Node3D:
 			})
 		"blizzard":
 			_spawn_accent_layer(root, {
-				"amount": 260, "life": 4.2, "pos": Vector3(0, 14, 0),
+				"amount": 220, "life": 4.2, "pos": Vector3(0, 14, 0),
 				"extents": Vector3(30, 2.5, 30), "dir": Vector3(0.35, -1.0, 0.18),
 				"spread": 16.0, "vmin": 4.5, "vmax": 8.0, "gravity": Vector3(1.2, -1.6, 0.4),
 				"color": Color(0.94, 0.98, 1.0, 0.80), "qsize": Vector2(0.13, 0.13), "turb": 1.8,
 			})
 		"embers":
 			_spawn_accent_layer(root, {
-				"amount": 180, "life": 4.0, "pos": Vector3(0, 0.4, 0),
-				"extents": Vector3(30, 0.8, 30), "dir": Vector3(0.14, 1.0, 0.08),
-				"spread": 28.0, "vmin": 2.2, "vmax": 5.6, "gravity": Vector3(0.3, 0.7, 0.2),
-				"color": Color(1.0, 0.52, 0.12, 0.92), "qsize": Vector2(0.12, 0.20), "streak": true, "add": true, "turb": 2.2,
+				"amount": 140, "life": 3.8, "pos": Vector3(0, 0.4, 0),
+				"extents": Vector3(28, 0.8, 28), "dir": Vector3(0.14, 1.0, 0.08),
+				"spread": 28.0, "vmin": 2.2, "vmax": 5.4, "gravity": Vector3(0.3, 0.7, 0.2),
+				"color": Color(1.0, 0.52, 0.12, 0.92), "qsize": Vector2(0.12, 0.20), "streak": true, "add": true, "turb": 2.0,
 			})
-			_spawn_accent_layer(root, {
-				"amount": 60, "life": 3.2, "pos": Vector3(16, 54, -96),
-				"extents": Vector3(6.0, 1.5, 6.0), "dir": Vector3(0.05, 1.0, 0.0),
-				"spread": 32.0, "vmin": 5.5, "vmax": 12.0, "gravity": Vector3(0.0, -2.5, 0.0),
-				"color": Color(1.0, 0.48, 0.10, 0.90), "qsize": Vector2(0.70, 1.15), "streak": true, "add": true, "turb": 1.6,
-				"aabb": AABB(Vector3(-45, -10, -45), Vector3(90, 95, 90)),
-			})
+			if include_volcano_plume:
+				_spawn_accent_layer(root, {
+					"amount": 60, "life": 3.2, "pos": Vector3(16, 54, -96),
+					"extents": Vector3(6.0, 1.5, 6.0), "dir": Vector3(0.05, 1.0, 0.0),
+					"spread": 32.0, "vmin": 5.5, "vmax": 12.0, "gravity": Vector3(0.0, -2.5, 0.0),
+					"color": Color(1.0, 0.48, 0.10, 0.90), "qsize": Vector2(0.70, 1.15), "streak": true, "add": true, "turb": 1.6,
+					"aabb": AABB(Vector3(-45, -10, -45), Vector3(90, 95, 90)),
+				})
 		"ship_sparks":
 			_spawn_accent_layer(root, {
 				"amount": 100, "life": 3.0, "pos": Vector3(0, 12.5, 0),

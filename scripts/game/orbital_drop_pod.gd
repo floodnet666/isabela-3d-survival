@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func configure(target_pos: Vector3, player: Node3D, wave: int, cfg: Dictionary) -> void:
-	_target_pos = Vector3(target_pos.x, 0.0, target_pos.z)
+	_target_pos = target_pos
 	_player = player
 	_wave = wave
 	max_hp = float(cfg.get("pod_hp", 90.0))
@@ -51,7 +51,8 @@ func configure(target_pos: Vector3, player: Node3D, wave: int, cfg: Dictionary) 
 	_impact_radius = float(cfg.get("impact_radius_m", 2.4))
 	_impact_damage = float(cfg.get("impact_damage", 24.0))
 	_destroy_xp = int(cfg.get("destroy_xp", 35))
-	var spawn_y := float(cfg.get("spawn_y_m", 26.0))
+	var drop_offset_y := float(cfg.get("spawn_y_m", 26.0))
+	var spawn_y := _target_pos.y + drop_offset_y
 	var start_pos := Vector3(_target_pos.x, spawn_y, _target_pos.z)
 	if is_inside_tree():
 		global_position = start_pos
@@ -60,9 +61,9 @@ func configure(target_pos: Vector3, player: Node3D, wave: int, cfg: Dictionary) 
 	_ensure_meshes_and_collision()
 	if _ring_mesh != null:
 		if _ring_mesh.is_inside_tree():
-			_ring_mesh.global_position = Vector3(_target_pos.x, 0.08, _target_pos.z)
+			_ring_mesh.global_position = Vector3(_target_pos.x, _target_pos.y + 0.08, _target_pos.z)
 		else:
-			_ring_mesh.position = Vector3(0.0, 0.08 - spawn_y, 0.0)
+			_ring_mesh.position = Vector3(0.0, 0.08 - drop_offset_y, 0.0)
 
 
 func _process(delta: float) -> void:
@@ -75,10 +76,10 @@ func _process(delta: float) -> void:
 				var pulse := 0.88 + 0.16 * sin(Time.get_ticks_msec() * 0.015)
 				_ring_mesh.scale = Vector3(pulse, 1.0, pulse)
 			return
-		position.y = maxf(0.0, position.y - _fall_speed * delta)
+		position.y = maxf(_target_pos.y, position.y - _fall_speed * delta)
 		if _ring_mesh != null and _ring_mesh.is_inside_tree():
-			_ring_mesh.global_position = Vector3(_target_pos.x, 0.08, _target_pos.z)
-		if position.y <= 0.01:
+			_ring_mesh.global_position = Vector3(_target_pos.x, _target_pos.y + 0.08, _target_pos.z)
+		if position.y <= _target_pos.y + 0.01:
 			_on_landed()
 	else:
 		_open_delay_left = maxf(0.0, _open_delay_left - delta)

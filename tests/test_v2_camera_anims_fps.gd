@@ -7,6 +7,7 @@ const WeaponLoadoutScript := preload("res://scripts/game/weapon_loadout.gd")
 const PlayerScene := preload("res://scenes/game/player_isabela.tscn")
 const HUDControllerScript := preload("res://scripts/game/hud_controller.gd")
 const GameManagerScript := preload("res://scripts/game/game_manager.gd")
+const SettingsManagerScript := preload("res://scripts/game/settings_manager.gd")
 
 
 func _init() -> void:
@@ -21,6 +22,8 @@ func _check(cond: bool, msg: String) -> bool:
 
 
 func _run_all() -> void:
+	SettingsManagerScript.set_config_path_for_test("user://test_v2_settings.cfg")
+	SettingsManagerScript.reset_to_defaults(true)
 	var ok := true
 	ok = ok and _test_balance_camera_v2()
 	ok = ok and _test_input_toggle_view()
@@ -29,6 +32,7 @@ func _run_all() -> void:
 	ok = ok and _test_hud_view_indicator()
 	ok = ok and await _test_retargeted_anims_and_combat()
 	ok = ok and await _test_fps_optic_transparency_and_sniper_reticle()
+	SettingsManagerScript.set_config_path_for_test("")
 	if not ok:
 		push_error("test_v2_camera_anims_fps FAILED")
 		quit(1)

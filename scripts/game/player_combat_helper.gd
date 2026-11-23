@@ -65,7 +65,20 @@ static func process_combat(player: CharacterBody3D, delta: float, loadout: Weapo
 	return res
 
 
-static func compute_move_speed(cfg: Dictionary, upgrades: UpgradeSystem, loadout: WeaponLoadout, sprinting: bool, aiming: bool, world_y: float, arch_speed_mult: float = 1.0) -> float:
+static func is_in_shallow_water(player: Node3D, cfg: Dictionary) -> bool:
+	if player == null:
+		return false
+	var pos := player.global_position if player.is_inside_tree() else player.position
+	if bool(player.get_meta("unbounded_movement", false)):
+		var fn = player.get_meta("water_y_fn", Callable())
+		if fn is Callable and (fn as Callable).is_valid():
+			var wy := float((fn as Callable).call(pos.x, pos.z))
+			return wy > -9000.0 and pos.y <= wy + 0.12
+		return false
+	return pos.y <= float(cfg.get("shallow_water_max_y_m", 0.08))
+
+
+static func compute_move_speed(cfg: Dictionary, upgrades: UpgradeSystem, loadout: WeaponLoadout, sprinting: bool, aiming: bool, world_y: float, arch_speed_mult: float = 1.0, in_water_override: int = -1) -> float:
 	var base := float(cfg.get("sprint_speed_mps", 8.6) if sprinting and not aiming else cfg.get("walk_speed_mps", 5.8)) * arch_speed_mult
 	if aiming:
 		base *= float(cfg.get("aim_speed_multiplier", 0.85))
@@ -73,7 +86,8 @@ static func compute_move_speed(cfg: Dictionary, upgrades: UpgradeSystem, loadout
 		base *= upgrades.get_stat("move_speed_multiplier")
 	if loadout != null:
 		base *= float(loadout.get_selected_def().get("move_speed_multiplier", 1.0))
-	if world_y <= float(cfg.get("shallow_water_max_y_m", 0.08)):
+	var in_water := (in_water_override == 1) if in_water_override >= 0 else (world_y <= float(cfg.get("shallow_water_max_y_m", 0.08)))
+	if in_water:
 		base *= float(cfg.get("shallow_water_drag_multiplier", 0.94))
 	return base
 
@@ -91,6 +105,8 @@ static func ensure_capsule(player: CharacterBody3D) -> void:
 
 
 static func clamp_to_arena(player: CharacterBody3D, db: BalanceDB) -> void:
+	if player == null or bool(player.get_meta("unbounded_movement", false)):
+		return
 	var r := float(db.get_arena_cfg().get("playable_radius_m", 32.0)) - 0.5
 	var flat := Vector2(player.global_position.x, player.global_position.z)
 	if flat.length() > r:

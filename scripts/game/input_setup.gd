@@ -49,6 +49,9 @@ static func ensure_default_actions() -> void:
 	_bind_key("reload", KEY_R)
 	_bind_joy_button("reload", JOY_BUTTON_X)
 
+	# Interact (E — Dungeons, Chests, Portals)
+	_bind_key("interact", KEY_E)
+
 	# Fire (LMB / F + Right Trigger RT/R2 + RB/R1)
 	_bind_mouse_button("fire", MOUSE_BUTTON_LEFT)
 	_bind_key("fire", KEY_F)

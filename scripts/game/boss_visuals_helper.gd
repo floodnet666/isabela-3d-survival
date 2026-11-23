@@ -229,7 +229,7 @@ static func spawn_shockwave(scene: Node, pos: Vector3, radius: float, color: Col
 	if scene == null:
 		return
 	var tm := TorusMesh.new(); tm.inner_radius = 0.65; tm.outer_radius = 1.0
-	var ring := _make_fx_mesh(tm, color, Vector3(pos.x, 0.15, pos.z), scene as Node3D)
+	var ring := _make_fx_mesh(tm, color, Vector3(pos.x, pos.y + 0.15, pos.z), scene as Node3D)
 	ring.visible = true
 	var tw := ring.create_tween()
 	tw.set_parallel(true)

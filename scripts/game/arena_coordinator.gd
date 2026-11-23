@@ -233,10 +233,8 @@ func _compute_avg_ammo_ratio() -> float:
 	return total / maxf(1.0, float(count))
 
 
-func _on_water_ripple(world_pos: Vector3, _strength: float) -> void:
-	if _water_mat == null:
-		return
-	_water_mat.set_shader_parameter("ripple_center_0", Vector2(world_pos.x, world_pos.z))
+func _on_water_ripple(world_pos: Vector3, strength: float) -> void:
+	preload("res://scripts/game/water_splash_vfx.gd").on_ripple(self, _water_mat, world_pos, strength)
 
 
 func _update_dynamic_water_ripples(delta: float) -> void:
@@ -244,6 +242,7 @@ func _update_dynamic_water_ripples(delta: float) -> void:
 		return
 	var p := player.global_position
 	_water_mat.set_shader_parameter("ripple_center_0", Vector2(p.x, p.z))
+	preload("res://scripts/game/water_splash_vfx.gd").tick(_water_mat, delta)
 	_ripple_accum += delta
 	if _ripple_accum < 0.08:
 		return

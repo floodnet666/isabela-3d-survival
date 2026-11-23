@@ -35,9 +35,15 @@ func configure(cam_cfg: Dictionary) -> void:
 		_camera = get_node_or_null("SpringArm3D/Camera3D") as Camera3D
 	if _camera != null:
 		_camera.near = 0.03
-		_camera.far = 500.0
+		_camera.far = maxf(500.0, float(_cfg.get("camera_far_m", 500.0)))
 	_ensure_fps_viewmodel()
 	_apply_rig_targets(true, false, false)
+
+
+func set_camera_far(far_m: float) -> void:
+	_cfg["camera_far_m"] = far_m
+	if _camera != null:
+		_camera.far = maxf(500.0, far_m)
 
 
 func apply_user_settings(mouse_sens: float, controller_sens: float, fov_deg: float) -> void:
