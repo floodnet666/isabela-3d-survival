@@ -4,6 +4,8 @@ render_mode blend_mix, depth_draw_opaque, cull_back;
 uniform sampler2DArray tex_albedo_arr : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray tex_normal_arr : filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray tex_rough_arr : filter_linear_mipmap, repeat_enable;
+uniform sampler2D sand_ripples_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_ripples_rough : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform float uv_scale_ground = 0.085;
 uniform float uv_scale_cliff = 0.055;
@@ -105,9 +107,19 @@ void fragment() {
 	float ash_mask = 1.0 - smoothstep(sea_level_m - 6.0, sea_level_m + 0.5, v_world_pos.y);
 	albedo = mix(albedo, vec3(0.14, 0.09, 0.06), ash_mask * 0.65);
 
+	float sand_w = clamp((w[0] + w[1]) * ground_scale, 0.0, 1.0);
+	if (sand_w > 0.05) {
+		vec2 rip_uv = v_world_pos.xz * 0.24;
+		vec3 rip_n = texture(sand_ripples_normal, rip_uv).rgb;
+		float rip_r = texture(sand_ripples_rough, rip_uv).r;
+		nrm = mix(nrm, rip_n, sand_w * 0.72);
+		rough = mix(rough, rip_r, sand_w * 0.68);
+	}
+
 	ALBEDO = albedo;
 	NORMAL_MAP = normalize(max(nrm, vec3(0.001)));
-	NORMAL_MAP_DEPTH = 0.80;
+	NORMAL_MAP_DEPTH = mix(0.80, 1.15, sand_w);
 	ROUGHNESS = clamp(mix(rough, 0.28, wet_mask * 0.45), 0.22, 0.96);
 	METALLIC = clamp(metal, 0.0, 0.65);
+	SPECULAR = mix(0.42, 0.70, sand_w);
 }

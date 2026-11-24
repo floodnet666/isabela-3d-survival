@@ -37,8 +37,8 @@ float fbm_sky(vec2 p) {
 
 void sky() {
 	vec3 dir = normalize(EYEDIR);
-	float h = clamp(dir.y, 0.0, 1.0);
-	vec3 col = mix(horizon_color, zenith_color, pow(h, 0.58));
+	float h = clamp(dir.y * 2.35, 0.0, 1.0);
+	vec3 col = mix(horizon_color, zenith_color, pow(h, 0.52));
 
 	// Veiled dusty solar disc + warm radioactive atmospheric scatter
 	float sun_dot = max(dot(dir, normalize(celestial_dir)), 0.0);
@@ -46,13 +46,13 @@ void sky() {
 	col += celestial_color * pow(sun_dot, 96.0) * 0.45;
 	col = mix(col, celestial_color * 1.15, smoothstep(0.9965, 0.9988, sun_dot));
 
-	// Layered radioactive smog & cloud wisps
+	// Layered sunlit clouds & warm horizon atmosphere
 	if (dir.y > 0.01 && cloud_coverage > 0.01) {
-		vec2 cuv = dir.xz / (dir.y + 0.16) * 0.95 + vec2(TIME * 0.0025, TIME * 0.0012);
-		float n = fbm_sky(cuv * 1.8);
-		float cloud_mask = smoothstep(0.66 - cloud_coverage * 0.32, 0.88, n) * smoothstep(0.01, 0.22, dir.y);
-		vec3 smog_col = mix(horizon_color * 0.85, zenith_color * 0.62, 0.45);
-		col = mix(col, smog_col, cloud_mask * 0.48);
+		vec2 cuv = dir.xz / (dir.y + 0.18) * 0.85 + vec2(TIME * 0.0022, TIME * 0.0010);
+		float n = fbm_sky(cuv * 1.9);
+		float cloud_mask = smoothstep(0.58 - cloud_coverage * 0.28, 0.86, n) * smoothstep(0.01, 0.24, dir.y);
+		vec3 cloud_col = mix(horizon_color * 1.06, vec3(1.0, 0.95, 0.88), 0.48 + 0.32 * pow(sun_dot, 3.0));
+		col = mix(col, cloud_col, cloud_mask * 0.62);
 	}
 
 	if (star_intensity > 0.01 && dir.y > 0.08) {

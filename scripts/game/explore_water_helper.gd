@@ -47,6 +47,8 @@ static func _compute_basin_in_cell(bx: int, bz: int, sampler) -> Dictionary:
 		return {}
 	var cx := (float(bx) + 0.25 + 0.50 * TopoRef.hash2(bx, bz, int(sampler.seed_int) + 887)) * BASIN_CELL_M
 	var cz := (float(bz) + 0.25 + 0.50 * TopoRef.hash2(bx, bz, int(sampler.seed_int) + 907)) * BASIN_CELL_M
+	if preload("res://scripts/game/explore_cavern_terrain_helper.gd").is_in_cavern_clear_zone(cx, cz):
+		return {}
 	var clim: Dictionary = sampler.sample_climate(cx, cz)
 	var temp := float(clim["temp"])
 	var moist := float(clim["moisture"])

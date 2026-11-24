@@ -5,6 +5,7 @@ extends RefCounted
 const TopoRef := preload("res://scripts/game/explore_topology_helper.gd")
 const WaterRef := preload("res://scripts/game/explore_water_helper.gd")
 const ProfileRef := preload("res://scripts/game/explore_world_profile.gd")
+const CavernRef := preload("res://scripts/game/explore_cavern_terrain_helper.gd")
 
 var spec: Dictionary = {}
 var seed_int: int = 0
@@ -153,7 +154,8 @@ func raw_height_and_river(x: float, z: float) -> Dictionary:
 	var cw := float(carve["weight"])
 	if cw > 0.0:
 		h = lerpf(h, minf(h, float(carve["target_y"])), cw)
-	return {"height": h, "is_river": bool(base["is_river"])}
+	var cav := CavernRef.shape_height_at_center(x, z, h)
+	return {"height": float(cav["height"]), "is_river": bool(base["is_river"]) and float(cav["blend"]) < 0.25}
 
 
 func classify_biome(height_m: float, temp: float, moisture: float) -> Dictionary:
@@ -183,7 +185,7 @@ func _settlement_in_cell(cell_x: int, cell_z: int) -> Variant:
 		_cell_cache[key] = null; return null
 	var wx := (float(cell_x) + 0.2 + 0.6 * TopoRef.hash2(cell_x, cell_z, seed_int + 313)) * cell_size
 	var wz := (float(cell_z) + 0.2 + 0.6 * TopoRef.hash2(cell_x, cell_z, seed_int + 331)) * cell_size
-	if not ProfileRef.is_within_bounds(wx, wz, world_bounds_half_m, 16.0):
+	if CavernRef.is_in_cavern_clear_zone(wx, wz) or not ProfileRef.is_within_bounds(wx, wz, world_bounds_half_m, 16.0):
 		_cell_cache[key] = null; return null
 	var clim := sample_climate(wx, wz)
 	var rh := sample_base_height(wx, wz, float(clim["temp"]), float(clim["moisture"]))

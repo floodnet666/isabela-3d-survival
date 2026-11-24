@@ -77,6 +77,8 @@ func _ready() -> void:
 			_wm.call("update_streaming_for_pos", _player.global_position, true)
 		if not _player.died.is_connected(_on_player_died):
 			_player.died.connect(_on_player_died)
+	if _wm != null and _wm.has_method("get_cavern_node") and _wm.get_cavern_node() != null:
+		_wm.get_cavern_node().call("bind_runtime", _player, _wm.call("get_atmosphere"))
 
 	_spawner = EnemySpawnerRef.new()
 	_spawner.name = "ExploreEnemySpawner"

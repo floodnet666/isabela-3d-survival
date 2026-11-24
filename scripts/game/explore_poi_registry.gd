@@ -28,6 +28,7 @@ func build_from_sampler(sampler: Variant) -> void:
 	var bounds := float(sampler.world_bounds_half_m)
 	var limit := bounds - 48.0
 	var sea := float(sampler.sea_level_m)
+	_add_poi(preload("res://scripts/game/explore_cavern_terrain_helper.gd").get_cavern_poi_dict())
 
 	var settlements: Array = sampler.settlements_in_bounds(-limit, limit, -limit, limit)
 	for s in settlements:

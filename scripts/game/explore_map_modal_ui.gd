@@ -136,7 +136,9 @@ func try_fast_travel() -> bool:
 		if atmo != null and atmo.has_method("get_time_hours") and atmo.has_method("set_time_hours"):
 			atmo.call("set_time_hours", float(atmo.call("get_time_hours")) + clampf(dist / 450.0, 0.25, 6.0))
 	if _wm != null and _wm.has_method("teleport_to_coords") and _player != null:
-		_wm.call("teleport_to_coords", float(chosen["x"]), float(chosen["z"]), _player)
+		var tx := float(chosen.get("spawn_x", chosen["x"]))
+		var tz := float(chosen.get("spawn_z", chosen["z"]))
+		_wm.call("teleport_to_coords", tx, tz, _player)
 	close()
 	if _save_cb.is_valid(): _save_cb.call()
 	fast_travel_requested.emit(chosen, dist)

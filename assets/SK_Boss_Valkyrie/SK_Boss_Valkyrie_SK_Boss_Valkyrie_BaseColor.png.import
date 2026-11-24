@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8jhddueyvbft"
-path="res://.godot/imported/SK_Boss_Valkyrie_SK_Boss_Valkyrie_BaseColor.png-94366f0074e6eb20a114e3bf3cb76e3e.ctex"
+path.s3tc="res://.godot/imported/SK_Boss_Valkyrie_SK_Boss_Valkyrie_BaseColor.png-94366f0074e6eb20a114e3bf3cb76e3e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "213f7bafda16007de3e7bf6ca30a12fd"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/SK_Boss_Valkyrie/SK_Boss_Valkyrie_SK_Boss_Valkyrie_BaseColor.png"
-dest_files=["res://.godot/imported/SK_Boss_Valkyrie_SK_Boss_Valkyrie_BaseColor.png-94366f0074e6eb20a114e3bf3cb76e3e.ctex"]
+dest_files=["res://.godot/imported/SK_Boss_Valkyrie_SK_Boss_Valkyrie_BaseColor.png-94366f0074e6eb20a114e3bf3cb76e3e.s3tc.ctex"]
 
 [params]
 
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=2048
-detect_3d/compress_to=1
+detect_3d/compress_to=0

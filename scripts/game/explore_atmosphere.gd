@@ -30,6 +30,7 @@ var _tgt_fog_density: float = 0.0018
 var _tgt_weather: String = ""
 var _accum: float = 0.0
 var _dungeon_mode: bool = false
+var _cavern_blend: float = 0.0
 
 
 func configure(world_root: Node, spec: Dictionary, player: Node3D, vp: Viewport) -> void:
@@ -50,11 +51,14 @@ func configure(world_root: Node, spec: Dictionary, player: Node3D, vp: Viewport)
 		_env.background_mode = Environment.BG_SKY
 		_env.sky = sky
 		_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-		_env.ambient_light_sky_contribution = 0.65
+		_env.ambient_light_sky_contribution = 0.52
 		_env.fog_enabled = true
-		_env.fog_sky_affect = 0.78
+		_env.fog_sky_affect = 0.30
 		_env.volumetric_fog_enabled = false
 	_sun = _world_root.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if _sun != null:
+		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		_sun.directional_shadow_max_distance = 175.0
 	var cam := vp.get_camera_3d() if vp != null else null
 	if cam != null:
 		var lod_cfg: Dictionary = spec.get("lod", {})
@@ -101,6 +105,13 @@ func get_time_string() -> String:
 
 func get_weather_type() -> String:
 	return _tgt_weather
+
+
+func set_cavern_blend(val: float) -> void:
+	var next_b := clampf(val, 0.0, 1.0)
+	if absf(next_b - _cavern_blend) > 0.005:
+		_cavern_blend = next_b
+		_apply_atmosphere()
 
 
 func set_dungeon_mode(active: bool) -> void:
@@ -186,13 +197,24 @@ func _apply_atmosphere() -> void:
 	if _sun != null:
 		_sun.rotation_degrees = Vector3(pitch_deg, yaw_deg, 0.0)
 		_sun.light_color = (tod["sun_col"] as Color)
-		_sun.light_energy = float(tod["sun_energy"])
+		_sun.light_energy = lerpf(float(tod["sun_energy"]), 0.12, _cavern_blend)
 	if _env != null:
 		_env.fog_enabled = true
-		_env.volumetric_fog_enabled = false
-		_env.fog_light_color = fog_c
-		_env.fog_density = _cur_fog_density
-		_env.ambient_light_energy = lerpf(0.32, 0.92, day_f)
+		_env.fog_light_color = fog_c.lerp(Color(0.02, 0.08, 0.12), _cavern_blend * 0.90)
+		_env.fog_density = lerpf(_cur_fog_density, 0.0068, _cavern_blend)
+		_env.fog_sky_affect = lerpf(0.08, 0.72, _cavern_blend)
+		_env.ambient_light_energy = lerpf(lerpf(0.24, 0.50, day_f), 0.08, _cavern_blend)
+		var in_cav := _cavern_blend > 0.02
+		_env.volumetric_fog_enabled = in_cav
+		if in_cav:
+			_env.volumetric_fog_density = lerpf(0.0, 0.022, _cavern_blend)
+			_env.volumetric_fog_anisotropy = 0.72
+			_env.volumetric_fog_albedo = Color(0.76, 0.88, 0.96)
+			_env.volumetric_fog_emission = Color(0.01, 0.08, 0.11)
+			_env.volumetric_fog_emission_energy = 0.24
+		_env.glow_enabled = true
+		_env.glow_intensity = lerpf(0.78, 1.18, _cavern_blend)
+		_env.glow_bloom = lerpf(0.26, 0.42, _cavern_blend)
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("zenith_color", zen)
 		_sky_mat.set_shader_parameter("horizon_color", hor)

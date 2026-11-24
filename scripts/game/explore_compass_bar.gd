@@ -104,6 +104,7 @@ static func color_for_poi_type(ptype: String, discovered: bool) -> Color:
 		"settlement": return Color(0.96, 0.66, 0.24, 1.0)
 		"oasis": return Color(0.24, 0.92, 0.96, 1.0)
 		"pyramid": return Color(0.98, 0.78, 0.36, 1.0)
+		"cavern": return Color(0.0, 1.0, 1.0, 1.0)
 		"cave": return Color(0.76, 0.48, 0.98, 1.0)
 		"bunker": return Color(0.96, 0.42, 0.28, 1.0)
 		"beacon": return Color(0.32, 1.0, 0.72, 1.0)

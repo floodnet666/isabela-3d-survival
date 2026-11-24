@@ -58,6 +58,8 @@ static func compute_scatter_batches(
 				var jz := 0.12 + 0.76 * TopoRef.hash2(gx, gz, l_seed + 37)
 				var wx := ox + (float(sx) + jx) * stride
 				var wz := oz + (float(sz) + jz) * stride
+				if preload("res://scripts/game/explore_cavern_terrain_helper.gd").is_in_cavern_clear_zone(wx, wz, 44.0):
+					continue
 				var sp := sampler.sample_point(wx, wz, settlements, roads)
 				if not _biome_has_layer(sp["biome"], lid):
 					continue

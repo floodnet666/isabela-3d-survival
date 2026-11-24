@@ -10,6 +10,7 @@ const AtmosphereRef := preload("res://scripts/game/explore_atmosphere.gd")
 const WaterRef := preload("res://scripts/game/explore_water_helper.gd")
 const SessionRef := preload("res://scripts/game/explore_session_state.gd")
 const ProfileRef := preload("res://scripts/game/explore_world_profile.gd")
+const CavernBuilderRef := preload("res://scripts/game/explore_cavern_builder.gd")
 
 const MAX_IN_FLIGHT_TASKS := 4
 
@@ -24,6 +25,7 @@ var _chunks_root: Node3D
 var _settlements_root: Node3D
 var _landmarks_root: Node3D
 var _sea_plane: MeshInstance3D
+var _cavern_node: Node3D
 var _atmosphere: AtmosphereRef
 
 var _active_chunks: Dictionary = {}
@@ -68,8 +70,8 @@ func _ready() -> void:
 	_chunks_root = Node3D.new(); _chunks_root.name = "TerrainChunks"; add_child(_chunks_root)
 	_settlements_root = Node3D.new(); _settlements_root.name = "Settlements"; add_child(_settlements_root)
 	_landmarks_root = Node3D.new(); _landmarks_root.name = "SkylineLandmarks"; add_child(_landmarks_root)
-	_sea_plane = KitRef.build_sea_plane(sampler.sea_level_m)
-	add_child(_sea_plane)
+	_sea_plane = KitRef.build_sea_plane(sampler.sea_level_m); add_child(_sea_plane)
+	_cavern_node = CavernBuilderRef.build_cavern(); add_child(_cavern_node)
 
 	var start_pos := _resolve_initial_pos(sess)
 	var player := get_node_or_null(target_player_path) as Node3D
@@ -101,6 +103,7 @@ func set_dungeon_mode(active: bool) -> void:
 	if _settlements_root != null: _settlements_root.visible = not active
 	if _landmarks_root != null: _landmarks_root.visible = not active
 	if _sea_plane != null: _sea_plane.visible = not active
+	if _cavern_node != null: _cavern_node.visible = not active
 	if _atmosphere != null and _atmosphere.has_method("set_dungeon_mode"):
 		_atmosphere.call("set_dungeon_mode", active)
 
@@ -131,6 +134,7 @@ func _resolve_initial_pos(sess: Dictionary) -> Vector3:
 
 
 func get_atmosphere() -> AtmosphereRef: return _atmosphere
+func get_cavern_node() -> Node3D: return _cavern_node
 func is_streaming_idle() -> bool: return _chunk_queue.is_empty() and _in_flight_keys.is_empty() and _settlement_queue.is_empty()
 func get_water_surface_y(x: float, z: float) -> float: return WaterRef.get_water_surface_y(x, z, sampler)
 func sample_point(x: float, z: float) -> Dictionary: return sampler.sample_point(x, z)
@@ -138,20 +142,10 @@ func get_nearby_settlements(world_pos: Vector3, radius_m: float = 1800.0) -> Arr
 
 func _sync_atmosphere_at(pos: Vector3, immediate: bool) -> void:
 	if _atmosphere == null: return
-	var sp := sampler.sample_point(pos.x, pos.z)
-	_atmosphere.set_biome(sp.get("biome", {}), immediate)
+	_atmosphere.set_biome(sampler.sample_point(pos.x, pos.z).get("biome", {}), immediate)
 
 func get_spawn_point() -> Vector3:
-	var near := sampler.settlements_in_bounds(-320.0, 320.0, -320.0, 320.0)
-	if not near.is_empty():
-		var best: Dictionary = near[0]
-		var best_d := Vector2(float(best["x"]), float(best["z"])).length()
-		for s in near:
-			var d := Vector2(float(s["x"]), float(s["z"])).length()
-			if d < best_d: best_d = d; best = s
-		return Vector3(float(best["x"]), float(best["target_height_m"]) + 0.05, float(best["z"]))
-	var sp := sampler.sample_point(0.0, 0.0)
-	return Vector3(0.0, float(sp["height_m"]) + 0.05, 0.0)
+	return Vector3(0.0, 8.2, 43.5)
 
 func get_active_lod_counts() -> Dictionary:
 	var c0 := 0; var c1 := 0; var c2 := 0
@@ -174,7 +168,7 @@ func teleport_to_coords(x: float, z: float, player_node: Node3D = null) -> void:
 	var c := ProfileRef.clamp_spawn_pos(Vector3(x, 0.0, z), sampler.world_bounds_half_m, 8.0)
 	var target_node := player_node if player_node != null else (get_node_or_null(target_player_path) as Node3D)
 	var sp := sampler.sample_point(c.x, c.z)
-	var h := maxf(float(sp["height_m"]), sampler.sea_level_m + 0.5)
+	var h := 8.75 if (c.x * c.x + c.z * c.z) < 1156.0 else maxf(float(sp["height_m"]), sampler.sea_level_m + 0.5)
 	var dest := Vector3(c.x, h + 0.05, c.z)
 	if target_node != null:
 		target_node.global_position = dest

@@ -74,6 +74,8 @@ func _process(delta: float) -> void:
 
 	var zcfg := get_zone_cfg(_current_zone_id)
 	var max_act := int(zcfg.get("max_active", 3))
+	if preload("res://scripts/game/explore_cavern_terrain_helper.gd").compute_interior_factor(_player.global_position) > 0.35:
+		return
 	if get_active_enemy_count() < max_act:
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
@@ -234,6 +236,8 @@ func _find_valid_spawn_pos() -> Vector3:
 		var wx := p.x + cos(ang) * dist
 		var wz := p.z + sin(ang) * dist
 		if not ProfileRef.is_within_bounds(wx, wz, half_b, 8.0):
+			continue
+		if preload("res://scripts/game/explore_cavern_terrain_helper.gd").is_in_cavern_clear_zone(wx, wz, 38.0):
 			continue
 		var sp: Dictionary = _wm.call("sample_point", wx, wz)
 		if bool(sp.get("is_water", false)) or float(sp.get("slope_deg", 0.0)) > 28.0:

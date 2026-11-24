@@ -66,6 +66,10 @@ static func create_terrain_material(sea_level_m: float) -> ShaderMaterial:
 	mat.set_shader_parameter("tex_albedo_arr", _albedo_arr)
 	mat.set_shader_parameter("tex_normal_arr", _normal_arr)
 	mat.set_shader_parameter("tex_rough_arr", _rough_arr)
+	var rip_n := _load_tex("res://assets/ENV_AncientCavern/textures/sand_ripples_normal.png")
+	var rip_r := _load_tex("res://assets/ENV_AncientCavern/textures/sand_ripples_rough.png")
+	if rip_n != null: mat.set_shader_parameter("sand_ripples_normal", rip_n)
+	if rip_r != null: mat.set_shader_parameter("sand_ripples_rough", rip_r)
 	return mat
 
 
@@ -111,7 +115,9 @@ static func _build_prop_material(n: String) -> Material:
 		"MAT_EXP_Bark":
 			return _pbr_aaa("Bark012", "1K-JPG", Color(0.88, 0.78, 0.68), 0.0, 0.90, 1.3, 0.45, true)
 		"MAT_EXP_FoliagePalm":
-			return _pbr_aaa("Grass004", "1K-JPG", Color(0.75, 0.95, 0.55), 0.0, 0.72, 0.9, 0.50, true)
+			var pm := _pbr_aaa("Grass004", "1K-JPG", Color(0.75, 0.95, 0.55), 0.0, 0.70, 0.9, 0.50, true)
+			pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			return pm
 		"MAT_EXP_FoliageGrass":
 			return _pbr_aaa("Grass004", "1K-JPG", Color(0.72, 0.90, 0.62), 0.0, 0.78, 1.0, 0.55, true)
 		"MAT_EXP_FoliagePine":

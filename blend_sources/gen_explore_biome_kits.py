@@ -150,37 +150,61 @@ def add_curved_trunk(bm, pts, r_bot, r_top, segs=7, mat_idx=0):
 # PHASE 1: BIOME PRIMITIVES (15 GLBs)
 # ==============================================================================
 def build_phase1_assets():
-    # 1. EXP_Palm_Tree.glb
+    # 1. EXP_Palm_Tree.glb (thick segmented trunk + 15 multi-tiered arched pinnate fronds)
     def palm_mats():
         return [
-            make_mat("MAT_EXP_Bark", (0.42, 0.28, 0.16, 1.0), 0.0, 0.88),
-            make_mat("MAT_EXP_FoliagePalm", (0.24, 0.48, 0.18, 1.0), 0.0, 0.72),
+            make_mat("MAT_EXP_Bark", (0.44, 0.29, 0.17, 1.0), 0.0, 0.88),
+            make_mat("MAT_EXP_FoliagePalm", (0.24, 0.48, 0.18, 1.0), 0.0, 0.68),
         ]
     obj, mesh, bm = new_mesh_scene("EXP_Palm_Tree", palm_mats)
-    trunk_pts = [Vector((0.0, 0.0, 0.0)), Vector((0.25, 0.10, 1.8)), Vector((0.65, 0.22, 3.8)), Vector((0.95, 0.28, 5.6)), Vector((1.05, 0.30, 7.0))]
-    add_curved_trunk(bm, trunk_pts, 0.34, 0.16, segs=7, mat_idx=0)
+    trunk_pts = [
+        Vector((0.0, 0.0, 0.0)),
+        Vector((0.18, 0.08, 1.6)),
+        Vector((0.52, 0.18, 3.4)),
+        Vector((0.86, 0.24, 5.2)),
+        Vector((1.05, 0.28, 7.0)),
+        Vector((1.12, 0.30, 8.2)),
+    ]
+    add_curved_trunk(bm, trunk_pts, 0.44, 0.20, segs=9, mat_idx=0)
     top = trunk_pts[-1]
-    for k in range(7):
-        ang = k * (math.tau / 7.0) + 0.2
-        dx, dy = math.cos(ang), math.sin(ang)
-        frond_pts = [
-            top,
-            top + Vector((dx * 1.1, dy * 1.1, 0.42)),
-            top + Vector((dx * 2.2, dy * 2.2, 0.08)),
-            top + Vector((dx * 3.1, dy * 3.1, -0.75)),
-        ]
-        # Leaf blade strip along frond_pts
-        prev_l, prev_r = None, None
-        perp = Vector((-dy, dx, 0.0))
-        for j, fp in enumerate(frond_pts):
-            w = 0.48 * math.sin((j + 0.5) / 4.0 * math.pi)
-            vl = bm.verts.new(fp - perp * w)
-            vr = bm.verts.new(fp + perp * w)
-            if prev_l is not None:
-                f = bm.faces.new((prev_l, prev_r, vr, vl))
-                f.material_index = 1
-                f.smooth = True
-            prev_l, prev_r = vl, vr
+    # Crown bulb + 3 tiers of arched feather-leaf palm fronds (15 total)
+    add_rock(bm, 0.34, top, (1.0, 1.0, 1.15), seed=4, mat_idx=0, subdivs=1, amp=0.14)
+    tiers = [
+        (5, 0.15, 0.92, 2.6, 0.10),   # upper upright crown fronds
+        (6, 0.55, 0.48, 3.5, -0.75),  # mid spreading fronds
+        (5, 0.95, 0.10, 3.7, -1.45),  # lower drooping fronds
+    ]
+    for cnt, ang_off, lift_z, reach, drop_z in tiers:
+        for k in range(cnt):
+            ang = ang_off + k * (math.tau / float(cnt))
+            dx, dy = math.cos(ang), math.sin(ang)
+            side = Vector((-dy, dx, 0.0))
+            pts = [
+                top,
+                top + Vector((dx * reach * 0.32, dy * reach * 0.32, lift_z)),
+                top + Vector((dx * reach * 0.68, dy * reach * 0.68, lift_z * 0.45 + drop_z * 0.35)),
+                top + Vector((dx * reach, dy * reach, drop_z)),
+            ]
+            # Central frond spine + pinnate serrated leaflet strip
+            prev_l, prev_r = None, None
+            segs_f = 7
+            for s in range(segs_f + 1):
+                t = s / float(segs_f)
+                # Quadratic/cubic blend along pts
+                idx = min(2, int(t * 3.0))
+                lt = (t * 3.0) - idx
+                p = pts[idx].lerp(pts[idx + 1], lt)
+                w = 0.68 * math.sin(t * math.pi) * (1.0 - 0.18 * (s % 2))
+                droop = 0.14 * (s % 2)
+                vl = bm.verts.new(p - side * w - Vector((0, 0, droop)))
+                vc = bm.verts.new(p + Vector((0, 0, 0.06)))
+                vr = bm.verts.new(p + side * w - Vector((0, 0, droop)))
+                if prev_l is not None:
+                    f1 = bm.faces.new((prev_l, prev_c, vc, vl))
+                    f2 = bm.faces.new((prev_c, prev_r, vr, vc))
+                    f1.material_index = 1; f1.smooth = True
+                    f2.material_index = 1; f2.smooth = True
+                prev_l, prev_c, prev_r = vl, vc, vr
     finalize_and_export(obj, mesh, bm, "EXP_Palm_Tree.glb", 0.4)
 
     # 2. EXP_Oasis_Reeds.glb
