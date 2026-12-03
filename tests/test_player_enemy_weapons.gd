@@ -8,14 +8,18 @@ const PlayerAnimatorScript := preload("res://scripts/game/player_animator.gd")
 const WeaponManagerScript := preload("res://scripts/game/weapon_manager.gd")
 const EnemyDroidScript := preload("res://scripts/game/enemy_droid.gd")
 const ProjectileScript := preload("res://scripts/game/projectile_controller.gd")
+const SettingsManagerScript := preload("res://scripts/game/settings_manager.gd")
 
 
 func _init() -> void:
+	SettingsManagerScript.set_config_path_for_test("user://test_pew_settings.cfg")
+	SettingsManagerScript.reset_to_defaults(true)
 	var ok := true
 	ok = ok and _test_player_controller()
 	ok = ok and _test_player_animator_on_isabela()
 	ok = ok and _test_weapon_manager_melee_and_spread()
 	ok = ok and _test_enemy_droid()
+	SettingsManagerScript.set_config_path_for_test("")
 	if not ok:
 		push_error("test_player_enemy_weapons FAILED")
 		quit(1)

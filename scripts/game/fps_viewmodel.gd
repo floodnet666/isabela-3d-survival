@@ -13,7 +13,7 @@ const WEAPON_TWEAKS := {
 	"shotgun": {"pos": Vector3(0.08, -0.07, -0.05), "ads_pos": Vector3(-0.0917, -0.025, -0.01), "rot": Vector3(0.0, 0.025, 0.0), "ads_rot": Vector3.ZERO, "doom_x": -0.0917, "recoil_z": 0.085, "recoil_pitch": 0.14},
 	"rocket_launcher": {"pos": Vector3(0.11, -0.08, -0.10), "ads_pos": Vector3(-0.04, -0.05, -0.08), "rot": Vector3(0.0, 0.02, 0.0), "ads_rot": Vector3.ZERO, "doom_x": -0.0917, "recoil_z": 0.10, "recoil_pitch": 0.16},
 	"katana": {"pos": Vector3(0.09, -0.10, -0.02), "ads_pos": Vector3(-0.02, -0.08, 0.0), "rot": Vector3(-0.20, 0.16, 0.32), "ads_rot": Vector3(-0.12, 0.06, 0.16), "doom_x": -0.09, "recoil_z": 0.02, "recoil_pitch": 0.04},
-	"laser_gun": {"pos": Vector3(0.08, -0.07, -0.04), "ads_pos": Vector3(-0.0917, -0.022, -0.01), "rot": Vector3(0.0, 0.025, 0.0), "ads_rot": Vector3.ZERO, "doom_x": -0.0917, "recoil_z": 0.030, "recoil_pitch": 0.05},
+	"laser_gun": {"pos": Vector3(0.08, -0.07, -0.04), "ads_pos": Vector3(-0.0917, -0.058, -0.02), "rot": Vector3(0.0, 0.025, 0.0), "ads_rot": Vector3.ZERO, "doom_x": -0.0917, "recoil_z": 0.030, "recoil_pitch": 0.05},
 	"smg": {"pos": Vector3(0.08, -0.07, -0.04), "ads_pos": Vector3(-0.0917, -0.025, -0.01), "rot": Vector3(0.0, 0.025, 0.0), "ads_rot": Vector3.ZERO, "doom_x": -0.0917, "recoil_z": 0.036, "recoil_pitch": 0.06},
 }
 

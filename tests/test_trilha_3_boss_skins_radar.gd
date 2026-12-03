@@ -157,8 +157,13 @@ func _test_skins_and_archetypes() -> bool:
 	root.add_child(player)
 	await process_frame
 	player.call("configure", db, upg, loadout)
-	for sid in ["leeloo", "isabela_jacket", "isabela_top", "isabela_lingerie", "valkyrie_skull", "anubis_phantom", "white_reaper"]:
+	for sid in ["leeloo", "isabela_nomad", "isabela_jacket", "isabela_top", "isabela_lingerie", "valkyrie_skull", "anubis_phantom", "white_reaper"]:
 		PlayerSkinHelperRef.apply_skin_and_helmet(player, sid, "helmet_a", db, player.get_node_or_null("PlayerAnimator"), player.get_node_or_null("WeaponManager"))
+		if sid == "isabela_nomad":
+			var n_pa := player.get_node_or_null("PlayerAnimator")
+			var n_sk := n_pa.call("get_skeleton") as Skeleton3D if n_pa != null else null
+			ok = _assert(n_sk != null and n_sk.get_bone_count() >= 84 and n_sk.find_bone("Hips") >= 0, "Isabela Nomad skin preserves 84-bone Isabela skeleton") and ok
+			ok = _assert(n_pa != null and n_pa.call("get_weapon_socket") != null, "Isabela Nomad skin binds WeaponSocket") and ok
 		if sid == "valkyrie_skull":
 			var v_pa := player.get_node_or_null("PlayerAnimator")
 			var v_sk := v_pa.call("get_skeleton") as Skeleton3D if v_pa != null else null

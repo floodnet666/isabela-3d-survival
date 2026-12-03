@@ -3,6 +3,7 @@ extends RefCounted
 ## Applies playable skin models, submesh variants, Head-bone helmets, and archetype modifiers while preserving O(1) weapon pooling.
 
 const BalanceDBRef := preload("res://scripts/game/balance_db.gd")
+const SpringHelperRef := preload("res://scripts/game/character_spring_helper.gd")
 
 const HELMET_PATHS := {
 	"helmet_a": "res://assets/SM_Helmet_A/SM_Helmet_A.glb",
@@ -33,6 +34,7 @@ static func apply_skin_and_helmet(
 		if model != null:
 			_apply_submesh_or_tint(model, skin_id, str(arch.get("submesh_mode", "")))
 			_attach_helmet(model, helmet_id)
+			SpringHelperRef.setup_spring_bones(model, "natural")
 			if animator != null and animator.has_method("bind_isabela"):
 				animator.call("bind_isabela", model)
 				if weapon_mgr != null and animator.has_method("get_weapon_socket"):
@@ -128,7 +130,8 @@ static func attach_helmet_on_player(player: Node3D, helmet_id: String) -> void:
 static func _set_hair_visible(model: Node3D, vis: bool) -> void:
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		if "hair" in mi.name.to_lower():
+		var ln := mi.name.to_lower()
+		if "hair" in ln or "hood" in ln:
 			mi.visible = vis
 
 

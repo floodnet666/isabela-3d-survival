@@ -3,6 +3,7 @@ extends Node
 ## Drives SK_Isabela retargeted CC0 locomotion, layered upper-body weapon clips, strafe/aim twist, curled finger grips, ARKit expressions, and FPS shadow-only mode.
 
 const AnimLoaderRef := preload("res://scripts/game/anim_library_loader.gd")
+const HandIKRef := preload("res://scripts/game/player_hand_ik_helper.gd")
 const ANIMS_GLB_PATH := "res://assets/SK_Isabela/SK_Isabela_Anims.glb"
 
 var _isabela_root: Node3D
@@ -10,10 +11,12 @@ var _skeleton: Skeleton3D
 var _body_mesh: MeshInstance3D
 var _meshes: Array[MeshInstance3D] = []
 var _weapon_socket: Node3D
+var _weapon_mgr: Node
 var _anim_player: AnimationPlayer
 var _anim_tree: AnimationTree
 var _clips: Dictionary = {}
 var _has_anim_tree: bool = false
+var _hand_ik := HandIKRef.new()
 
 var _rest_locals: Dictionary = {}
 var _rest_globals: Dictionary = {}
@@ -68,6 +71,11 @@ func bind_isabela(isabela_root: Node3D) -> void:
 			top_mesh.set_surface_override_material(0, smat)
 
 	_setup_animation_tree()
+	_hand_ik.bind(_skeleton)
+
+
+func set_weapon_manager(wm: Node) -> void: _weapon_mgr = wm
+func get_left_hand_ik_weight() -> float: return _hand_ik.get_weight()
 
 
 func _setup_animation_tree() -> void:
@@ -109,6 +117,7 @@ func trigger_shoot(weapon_id: String) -> void:
 
 
 func trigger_reload(weapon_id: String) -> void:
+	_hand_ik.suppress_for(1.25, weapon_id)
 	var act := "pistol_reload"
 	if weapon_id in ["shotgun", "laser_gun", "smg", "sniper"]:
 		act = "rifle_reload"
@@ -119,6 +128,8 @@ func trigger_reload(weapon_id: String) -> void:
 
 func trigger_melee(weapon_id: String, combo_step: int) -> void:
 	trigger_fire_expression()
+	if combo_step == 1:
+		_hand_ik.suppress_for(0.75, weapon_id)
 	var prefix := "saber" if weapon_id == "lightsaber" else "sword"
 	_fire_upper_action("%s_%d" % [prefix, clampi(combo_step, 1, 3)])
 
@@ -171,13 +182,11 @@ func _apply_anim_tree_pose(delta: float, velocity: Vector3, on_floor: bool, is_d
 		_last_loco_state = loco
 
 	var uidle := "pistol"
-	var grip := "right"
+	var grip := "both"
 	if weapon_id in ["shotgun", "laser_gun", "smg", "sniper"]:
 		uidle = "rifle"
-		grip = "both"
 	elif weapon_id == "rocket_launcher":
 		uidle = "rocket"
-		grip = "both"
 	elif weapon_id in ["katana", "lightsaber"]:
 		uidle = "sword"
 	if uidle != _last_upper_idle:
@@ -188,12 +197,8 @@ func _apply_anim_tree_pose(delta: float, velocity: Vector3, on_floor: bool, is_d
 		_last_grip_choice = grip
 
 	_anim_tree.set("parameters/UpperBlend/blend_amount", upper_blend)
-	_anim_tree.set("parameters/GripBlend/blend_amount", 0.85 if upper_blend > 0.5 else 0.0)
+	_anim_tree.set("parameters/GripBlend/blend_amount", 1.0 if upper_blend > 0.5 else 0.0)
 	_anim_tree.advance(delta)
-	if uidle == "sword" and upper_blend > 0.5:
-		_set_char_rot("LeftShoulder", Vector3.ZERO)
-		_set_char_rot("LeftUpperArm", Vector3(-0.18, 0.12, -0.58))
-		_set_char_rot("LeftLowerArm", Vector3(-0.38, -0.15, 0.0))
 
 	if not _is_dead and not is_dashing:
 		var move_fac := clampf(h_speed / 5.8, 0.0, 1.0)
@@ -207,6 +212,10 @@ func _apply_anim_tree_pose(delta: float, velocity: Vector3, on_floor: bool, is_d
 			_add_char_delta("UpperChest", Vector3(pitch_add * 0.65, 0.0, 0.0))
 		if absf(pitch_add) > 0.01:
 			_add_char_delta("Head", Vector3(pitch_add * 0.35, 0.0, 0.0))
+	if _weapon_mgr != null:
+		var lo = _weapon_mgr.get("_loadout")
+		var wdef: Dictionary = lo.call("get_selected_def") if lo != null else {}
+		_hand_ik.apply(delta, _weapon_socket, _weapon_mgr.get("_active_visual") as Node3D, wdef, upper_blend > 0.5 and not _is_dead and not is_dashing)
 
 
 func _fire_upper_action(action_name: String) -> void:

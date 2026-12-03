@@ -182,8 +182,8 @@ func _test_leeloo_player_and_protected_assets() -> bool:
 	await process_frame
 
 	var skel := player.find_children("*", "Skeleton3D", true, false)
-	ok = ok and _check(not skel.is_empty() and (skel[0] as Skeleton3D).get_bone_count() == 84,
-		"Leeloo player preserves 84-bone Skeleton3D")
+	ok = ok and _check(not skel.is_empty() and (skel[0] as Skeleton3D).get_bone_count() >= 84,
+		"Leeloo player preserves >=84-bone Master Rig Skeleton3D")
 	var socket := player.find_child("WeaponSocket", true, false)
 	ok = ok and _check(socket != null, "Leeloo player preserves WeaponSocket")
 

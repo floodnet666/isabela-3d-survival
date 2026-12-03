@@ -201,7 +201,7 @@ static func _normalize_tracks(anim: Animation) -> void:
 		if colon_idx == -1:
 			continue
 		var bone := p.substr(colon_idx + 1)
-		if bone.begins_with("Hair_") or bone == "LeftEye" or bone == "RightEye":
+		if bone.begins_with("Hair_") or bone.begins_with("Breast_") or bone.begins_with("Butt_") or bone == "LeftEye" or bone == "RightEye":
 			anim.remove_track(i)
 			continue
 		anim.track_set_path(i, NodePath("Armature_Isabela/Skeleton3D:" + bone))

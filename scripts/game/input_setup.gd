@@ -76,9 +76,11 @@ static func ensure_default_actions() -> void:
 	_bind_joy_button("toggle_view", JOY_BUTTON_Y)
 	_bind_joy_button("toggle_view", JOY_BUTTON_BACK)
 
-	# Doom Center View Toggle (H + R3 / Right Stick Click)
+	# Doom Center View Toggle (H + R3 in FPS) & TPS Free-Look Orbit (MMB + R3 in TPS)
 	_bind_key("toggle_fps_centered", KEY_H)
 	_bind_joy_button("toggle_fps_centered", JOY_BUTTON_RIGHT_STICK)
+	_bind_mouse_button("free_look", MOUSE_BUTTON_MIDDLE)
+	_bind_joy_button("free_look", JOY_BUTTON_RIGHT_STICK)
 
 	# Pause (Esc + Start / Menu)
 	_bind_key("pause", KEY_ESCAPE)

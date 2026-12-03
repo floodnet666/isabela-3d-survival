@@ -64,7 +64,7 @@ func _ready() -> void:
 		if isabela != null:
 			_animator.bind_isabela(isabela)
 			if _weapon_mgr != null:
-				_weapon_mgr.set_weapon_socket(_animator.get_weapon_socket())
+				_weapon_mgr.set_weapon_socket(_animator.get_weapon_socket()); _animator.set_weapon_manager(_weapon_mgr)
 	if _weapon_mgr != null:
 		_weapon_mgr.shot_hit.connect(func(c: bool, k: bool) -> void: hit_confirmed.emit(c, k))
 
@@ -108,7 +108,7 @@ func toggle_view_mode() -> bool:
 
 func toggle_fps_centered() -> bool:
 	var vm = _cam_rig.get_fps_viewmodel() if _cam_rig != null else null
-	if vm == null:
+	if not is_fps_mode() or vm == null:
 		return false
 	var centered: bool = vm.toggle_doom_centered()
 	view_mode_changed.emit(_cam_rig.is_fps_mode, centered)
@@ -284,11 +284,14 @@ func _handle_movement(delta: float) -> void:
 
 
 func _update_visuals(delta: float) -> void:
+	var wdef := _loadout.get_selected_def() if _loadout != null else {}
+	var wid := str(wdef.get("id", "pistol"))
 	if _cam_rig != null:
-		_cam_rig.update_rig(delta, is_aiming, _dash_left > 0.0)
+		_cam_rig.update_rig(delta, is_aiming, _dash_left > 0.0, float(wdef.get("aim_zoom_multiplier", 1.0)))
 		_cam_rig.update_fps_viewmodel(delta, velocity, float(_cfg.get("sprint_speed_mps", 8.6)), is_on_floor(), is_aiming, _loadout)
+		_cam_rig.sync_scope_visibility(_animator, _weapon_mgr)
 	if _visual_root != null and _cam_rig != null:
 		_visual_root.rotation.y = _cam_rig.yaw if _cam_rig.is_fps_mode else lerp_angle(_visual_root.rotation.y, _cam_rig.yaw, 18.0 * delta)
 	if _animator != null and _loadout != null:
 		var melee_prog := 1.0 - (_melee_anim_left / maxf(0.01, _melee_anim_total)) if _melee_anim_left > 0.0 else 0.0
-		_animator.apply_pose(delta, velocity, is_on_floor(), _dash_left > 0.0, _recoil_kick, melee_prog, _melee_combo_step, str(_loadout.get_selected_def().get("id", "pistol")), _cam_rig.pitch if _cam_rig != null else 0.0, _last_move_input)
+		_animator.apply_pose(delta, velocity, is_on_floor(), _dash_left > 0.0, _recoil_kick, melee_prog, _melee_combo_step, wid, _cam_rig.pitch if _cam_rig != null else 0.0, _last_move_input)

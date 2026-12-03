@@ -4,7 +4,7 @@ extends RefCounted
 
 const DEFAULT_CFG_PATH := "user://settings.cfg"
 const DEFAULT_UNLOCKS_PATH := "user://unlocks.cfg"
-const DEFAULT_UNLOCKED_SKINS := ["leeloo", "isabela_jacket", "isabela_top", "isabela_lingerie"]
+const DEFAULT_UNLOCKED_SKINS := ["leeloo", "isabela_nomad", "isabela_jacket", "isabela_top", "isabela_lingerie"]
 
 const DEFAULTS := {
 	"master_volume": 0.85,

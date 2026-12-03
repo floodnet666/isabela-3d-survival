@@ -18,7 +18,7 @@ Jogo de ação e sobrevivência em ondas 3D desenvolvido em **Godot Engine `4.7.
 | Slot | Arma | Modo / Tipo | Dano Base | Cadência | Recurso | Destaque |
 |---:|---|---|---:|---:|---|---|
 | `1` | Pistola Tática (`pistol`) | Semi-auto Hitscan | `22.0` (`1.6×` head) | `4.5 Hz` | `15` / `180` | Sidearm precisa e rápida |
-| `2` | Rifle Sniper (`sniper`) | Hitscan Perfurante (`2` alvos) | `95.0` (`3.5×` head) | `0.85 Hz` | `5` / `30` | Longo alcance (`120m`) + óptica ADS transparente |
+| `2` | Rifle Sniper (`sniper`) | Hitscan Perfurante (`2` alvos) | `95.0` (`3.5×` head) | `0.85 Hz` | `5` / `30` | Longo alcance (`120m`) + luneta óptica `10×` em ADS |
 | `3` | Escopeta Tática (`shotgun`) | 8 projéteis Hitscan | `15.5 × 8` | `1.25 Hz` | `6` / `36` | Forte recuo/knockback (`10.5 m/s`) |
 | `4` | Lança-Foguetes (`rocket_launcher`) | Projétil Explosivo | `30` + `135` AoE | `0.65 Hz` | `2` / `10` | Dano em área (`4.8m` de raio) |
 | `5` | Katana Cibernética (`katana`) | Combo Melee (`95°`) | `36.0` | `3.1 Hz` | Ilimitado | Alto crítico (`28% / 2.1×`) + perfura armadura + lunge |
@@ -64,6 +64,7 @@ Jogo de ação e sobrevivência em ondas 3D desenvolvido em **Godot Engine `4.7.
 |---|---|---|
 | Mover | `W A S D` / Setas | Analógico Esquerdo / D-Pad |
 | Câmera / Mirar | Mouse | Analógico Direito |
+| Câmera Livre Orbital 360° (TPS) | `Botão do Meio (MMB)` (segurar) | `R3` (segurar ou toque) + Analógico Dir. |
 | Atirar / Golpe Melee | `Botão Esquerdo (LMB)` ou `F` | `RT` (`R2`) ou `RB` (`R1`) |
 | Mira Precisa (ADS) | `Botão Direito (RMB)` | `LT` (`L2`) |
 | Pular | `Espaço` | `A` (`Cross`) |
@@ -81,7 +82,7 @@ Jogo de ação e sobrevivência em ondas 3D desenvolvido em **Godot Engine `4.7.
 
 ---
 
-## Como Rodar a Suíte de Testes (28 Suítes Headless)
+## Como Rodar a Suíte de Testes (33 Suítes Headless)
 Antes de enviar qualquer Pull Request, execute todas as suítes automatizadas via terminal (ajuste o caminho do executável Godot 4.7.2 para o seu sistema):
 
 **Windows (PowerShell):**

@@ -9,6 +9,7 @@ var _dot_bg: ColorRect
 var _hit_rects: Array[ColorRect] = []
 var _view_pill: PanelContainer
 var _view_lbl: Label
+var _scope_zoom_lbl: Label
 
 var _hit_left: float = 0.0
 var _gap_px: float = 7.0
@@ -27,7 +28,7 @@ func _notification(what: int) -> void:
 
 
 func _sync_full_rect() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 20
 	visible = true
@@ -83,6 +84,23 @@ func build() -> void:
 	_view_lbl.add_theme_constant_override("outline_size", 3)
 	_view_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_view_pill.add_child(_view_lbl)
+
+	_scope_zoom_lbl = Label.new()
+	_scope_zoom_lbl.text = "10× OPTIC"
+	_scope_zoom_lbl.set_anchors_preset(Control.PRESET_CENTER)
+	_scope_zoom_lbl.offset_left = -70.0
+	_scope_zoom_lbl.offset_right = 70.0
+	_scope_zoom_lbl.offset_top = 155.0
+	_scope_zoom_lbl.offset_bottom = 180.0
+	_scope_zoom_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_scope_zoom_lbl.add_theme_font_size_override("font_size", 14)
+	_scope_zoom_lbl.add_theme_color_override("font_color", Color(0.28, 0.98, 0.86, 0.92))
+	_scope_zoom_lbl.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 0.95))
+	_scope_zoom_lbl.add_theme_constant_override("outline_size", 3)
+	_scope_zoom_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scope_zoom_lbl.visible = false
+	add_child(_scope_zoom_lbl)
+
 	set_view_mode(false, false)
 	_layout_ticks(7.0)
 
@@ -110,6 +128,10 @@ func set_view_mode(is_fps: bool, doom_centered: bool = false) -> void:
 
 func get_view_mode_text() -> String:
 	return _view_lbl.text if _view_lbl != null else ""
+
+
+func get_scope_zoom_text() -> String:
+	return _scope_zoom_lbl.text if (_optic_mode == 2 and _scope_zoom_lbl != null) else ""
 
 
 func trigger_hitmarker(is_crit: bool) -> void:
@@ -146,31 +168,45 @@ func _apply_optic_visibility() -> void:
 		tb.visible = (_optic_mode == 0)
 	if _dot_bg != null:
 		_dot_bg.visible = (_optic_mode == 0)
+	if _scope_zoom_lbl != null:
+		_scope_zoom_lbl.visible = (_optic_mode == 2)
 
 
 func _draw() -> void:
 	if _optic_mode == 0:
 		return
-	var c := size * 0.5
+	var sz := size if (size.x > 1.0 and size.y > 1.0) else get_viewport_rect().size
+	var c := sz * 0.5
 	if _optic_mode == 1:
 		var col := Color(0.22, 1.0, 0.78, 0.45)
 		draw_arc(c, 22.0, 0.0, TAU, 48, col, 1.2, true)
 		for dir in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			draw_line(c + dir * 22.0, c + dir * 28.0, col, 1.2, true)
 		return
-	var ring_r := clampf(minf(size.x, size.y) * 0.30, 130.0, 260.0)
-	draw_arc(c, ring_r + 2.0, 0.0, TAU, 72, Color(0.02, 0.04, 0.06, 0.62), 3.0, true)
-	draw_arc(c, ring_r, 0.0, TAU, 72, Color(0.25, 0.96, 0.85, 0.65), 1.3, true)
-	var stadia_col := Color(0.25, 0.98, 0.86, 0.80)
-	var notch_col := Color(0.25, 0.98, 0.86, 0.52)
+	var ring_r := clampf(minf(sz.x, sz.y) * 0.41, 170.0, 380.0)
+	if _scope_zoom_lbl != null:
+		_scope_zoom_lbl.offset_top = ring_r - 36.0
+		_scope_zoom_lbl.offset_bottom = ring_r - 12.0
+	# Dark peripheral scope mask around the circular ocular lens
+	var mask_col := Color(0.015, 0.022, 0.032, 0.94)
+	var max_diag := sz.length() * 0.65
+	var band_w := maxf(4.0, max_diag - ring_r)
+	draw_arc(c, ring_r + band_w * 0.5, 0.0, TAU, 96, mask_col, band_w, false)
+	draw_arc(c, ring_r + 2.0, 0.0, TAU, 96, Color(0.04, 0.07, 0.10, 0.95), 4.0, true)
+	draw_arc(c, ring_r, 0.0, TAU, 96, Color(0.25, 0.96, 0.85, 0.78), 1.6, true)
+	var stadia_col := Color(0.25, 0.98, 0.86, 0.82)
+	var fine_col := Color(0.25, 0.98, 0.86, 0.45)
+	var notch_col := Color(0.25, 0.98, 0.86, 0.62)
 	for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		var dir: Vector2 = d
-		draw_line(c + dir * 12.0, c + dir * (ring_r - 3.0), stadia_col, 1.0, true)
+		draw_line(c + dir * 4.0, c + dir * (ring_r - 3.0), fine_col, 1.0, true)
+		draw_line(c + dir * (ring_r * 0.52), c + dir * (ring_r - 3.0), stadia_col, 2.0, true)
 		var perp := Vector2(-dir.y, dir.x)
-		for dist in [34.0, 64.0, 94.0, 124.0]:
-			if dist < ring_r - 8.0:
+		for dist in [32.0, 64.0, 96.0, 128.0, 160.0]:
+			if dist < ring_r - 12.0:
 				var p: Vector2 = c + dir * dist
-				draw_line(p - perp * 3.5, p + perp * 3.5, notch_col, 1.0, true)
+				var half_n := 5.0 if int(dist) % 64 == 0 else 3.0
+				draw_line(p - perp * half_n, p + perp * half_n, notch_col, 1.1, true)
 
 
 func _layout_ticks(g: float) -> void:
