@@ -1,12 +1,14 @@
 class_name ExploreHUDWidgets
 extends RefCounted
-## Modularizes Phase 3 HUD widgets: 7-slot HUDWeaponBar, XP bar, CompassBar, Discovery/Boundary banners, UpgradeModalUI, ExploreMapModalUI.
+## Modularizes Dot-Z Explore HUD widgets: 7-slot HUDWeaponBar, skewed XP bar, CompassBar, banners, Upgrade & Map modals.
 
 const HUDWeaponBarRef := preload("res://scripts/game/hud_weapon_bar.gd")
 const UpgradeModalRef := preload("res://scripts/game/upgrade_modal_ui.gd")
 const CompassBarRef := preload("res://scripts/game/explore_compass_bar.gd")
 const MapModalRef := preload("res://scripts/game/explore_map_modal_ui.gd")
 const HUDBossBarRef := preload("res://scripts/game/hud_boss_bar.gd")
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
+const WidgetsRef := preload("res://scripts/game/dotz_ui_widgets.gd")
 
 var weapon_bar: HUDWeaponBarRef
 var compass_bar: CompassBarRef
@@ -26,24 +28,19 @@ func build_into(hud: CanvasLayer) -> void:
 	hud.add_child(compass_bar)
 
 	var xp_box := VBoxContainer.new()
-	xp_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	xp_box.offset_left = 300.0; xp_box.offset_right = -40.0
-	xp_box.offset_top = -134.0; xp_box.offset_bottom = -108.0
+	xp_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	xp_box.offset_left = -425.0; xp_box.offset_right = 425.0
+	xp_box.offset_top = -134.0; xp_box.offset_bottom = -104.0
 	xp_box.add_theme_constant_override("separation", 2)
 	hud.add_child(xp_box)
 
 	xp_lbl = Label.new()
 	xp_lbl.text = "NÍVEL 1  •  0 / 80 XP"
 	xp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	xp_lbl.add_theme_font_size_override("font_size", 12)
-	xp_lbl.add_theme_color_override("font_color", Color(0.84, 0.94, 1.0))
-	xp_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.92))
-	xp_lbl.add_theme_constant_override("outline_size", 3)
+	ThemeRef.style_label(xp_lbl, 12, ThemeRef.CYAN.lightened(0.30), false, 3)
 	xp_box.add_child(xp_lbl)
 
-	xp_bar = ProgressBar.new()
-	xp_bar.custom_minimum_size = Vector2(0.0, 8.0)
-	xp_bar.max_value = 80.0; xp_bar.value = 0.0; xp_bar.show_percentage = false
+	xp_bar = WidgetsRef.make_segmented_bar(Vector2(0.0, 9.0), 80.0, ThemeRef.CYAN, 24, 0.0)
 	xp_box.add_child(xp_bar)
 
 	weapon_bar = HUDWeaponBarRef.new()
@@ -53,12 +50,9 @@ func build_into(hud: CanvasLayer) -> void:
 	banner_lbl = Label.new()
 	banner_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner_lbl.offset_left = -340.0; banner_lbl.offset_right = 340.0
-	banner_lbl.offset_top = 164.0; banner_lbl.offset_bottom = 204.0
+	banner_lbl.offset_top = 166.0; banner_lbl.offset_bottom = 206.0
 	banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner_lbl.add_theme_font_size_override("font_size", 23)
-	banner_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.34))
-	banner_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.04, 0.95))
-	banner_lbl.add_theme_constant_override("outline_size", 5)
+	ThemeRef.style_label(banner_lbl, 22, ThemeRef.CYAN, true, 5)
 	banner_lbl.visible = false
 	hud.add_child(banner_lbl)
 
@@ -66,12 +60,9 @@ func build_into(hud: CanvasLayer) -> void:
 	boundary_lbl.text = "⚠ TEMPESTADE RADIOATIVA — RETORNE AO SETOR ⚠"
 	boundary_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	boundary_lbl.offset_left = -280.0; boundary_lbl.offset_right = 280.0
-	boundary_lbl.offset_top = 202.0; boundary_lbl.offset_bottom = 230.0
+	boundary_lbl.offset_top = 204.0; boundary_lbl.offset_bottom = 232.0
 	boundary_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boundary_lbl.add_theme_font_size_override("font_size", 16)
-	boundary_lbl.add_theme_color_override("font_color", Color(1.0, 0.32, 0.24))
-	boundary_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.01, 0.01, 0.95))
-	boundary_lbl.add_theme_constant_override("outline_size", 4)
+	ThemeRef.style_label(boundary_lbl, 15, ThemeRef.CRIMSON, true, 4)
 	boundary_lbl.visible = false
 	hud.add_child(boundary_lbl)
 
@@ -85,7 +76,7 @@ func build_into(hud: CanvasLayer) -> void:
 
 	boss_bar = HUDBossBarRef.new()
 	boss_bar.build()
-	boss_bar.offset_top = 110.0; boss_bar.offset_bottom = 160.0
+	boss_bar.offset_top = 112.0; boss_bar.offset_bottom = 170.0
 	hud.add_child(boss_bar)
 
 	interact_lbl = Label.new()
@@ -93,10 +84,7 @@ func build_into(hud: CanvasLayer) -> void:
 	interact_lbl.offset_left = -260.0; interact_lbl.offset_right = 260.0
 	interact_lbl.offset_top = -182.0; interact_lbl.offset_bottom = -152.0
 	interact_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	interact_lbl.add_theme_font_size_override("font_size", 18)
-	interact_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
-	interact_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.95))
-	interact_lbl.add_theme_constant_override("outline_size", 4)
+	ThemeRef.style_label(interact_lbl, 17, ThemeRef.CYAN.lightened(0.35), true, 4)
 	interact_lbl.visible = false
 	hud.add_child(interact_lbl)
 
@@ -108,7 +96,7 @@ func tick_banner(delta: float) -> void:
 			banner_lbl.visible = _banner_left > 0.0
 
 
-func show_banner(text: String, duration_s: float = 3.0, col: Color = Color(1.0, 0.85, 0.34)) -> void:
+func show_banner(text: String, duration_s: float = 3.0, col: Color = Color(0.0, 0.941, 1.0)) -> void:
 	if banner_lbl == null:
 		return
 	banner_lbl.text = text

@@ -1,9 +1,11 @@
 class_name ExploreCompassBar
 extends Control
-## Skyrim-style top-center compass bar with cardinal directions and discovered/undiscovered POI markers within 900m.
+## Dot-Z top-center tactical compass bar with cardinal directions, fine ruler ticks, and POI markers within 900m.
+
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
 
 const COMPASS_WIDTH_PX := 460.0
-const COMPASS_HEIGHT_PX := 26.0
+const COMPASS_HEIGHT_PX := 28.0
 const COMPASS_FOV_RAD := PI * 0.68
 const MAX_MARKER_DIST_M := 900.0
 
@@ -30,10 +32,10 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	offset_left = -COMPASS_WIDTH_PX * 0.5
 	offset_right = COMPASS_WIDTH_PX * 0.5
-	offset_top = 52.0
-	offset_bottom = 52.0 + COMPASS_HEIGHT_PX
+	offset_top = 58.0
+	offset_bottom = 58.0 + COMPASS_HEIGHT_PX
 	custom_minimum_size = Vector2(COMPASS_WIDTH_PX, COMPASS_HEIGHT_PX)
-	_font = ThemeDB.fallback_font
+	_font = ThemeRef.font_display()
 
 
 func bind(player: Node3D, cam_rig: Node3D, poi_registry: Variant) -> void:
@@ -95,20 +97,18 @@ static func project_bearing_to_x(target_pos: Vector3, player_pos: Vector3, playe
 
 
 static func color_for_poi_type(ptype: String, discovered: bool) -> Color:
-	if ptype == "boss":
-		return Color(1.0, 0.22, 0.22, 1.0)
-	if not discovered:
-		return Color(0.86, 0.88, 0.92, 0.85)
+	if ptype == "boss": return Color(1.0, 0.22, 0.22, 1.0)
+	if not discovered: return Color(0.75, 0.85, 0.96, 0.85)
 	match ptype:
 		"city": return Color(1.0, 0.82, 0.25, 1.0)
-		"settlement": return Color(0.96, 0.66, 0.24, 1.0)
-		"oasis": return Color(0.24, 0.92, 0.96, 1.0)
+		"settlement": return Color(1.0, 0.541, 0.0, 1.0)
+		"oasis": return Color(0.0, 0.941, 1.0, 1.0)
 		"pyramid": return Color(0.98, 0.78, 0.36, 1.0)
 		"cavern": return Color(0.0, 1.0, 1.0, 1.0)
 		"cave": return Color(0.76, 0.48, 0.98, 1.0)
-		"bunker": return Color(0.96, 0.42, 0.28, 1.0)
-		"beacon": return Color(0.32, 1.0, 0.72, 1.0)
-		_: return Color(0.92, 0.92, 0.92, 1.0)
+		"bunker": return Color(1.0, 0.34, 0.28, 1.0)
+		"beacon": return Color(0.486, 1.0, 0.231, 1.0)
+		_: return Color(0.92, 0.96, 1.0, 1.0)
 
 
 func _draw() -> void:
@@ -116,10 +116,17 @@ func _draw() -> void:
 	var h := size.y if size.y > 10.0 else COMPASS_HEIGHT_PX
 	var mid_y := h * 0.5
 
-	draw_rect(Rect2(0.0, 0.0, w, h), Color(0.04, 0.05, 0.09, 0.68))
-	draw_line(Vector2(0.0, 0.0), Vector2(w, 0.0), Color(0.75, 0.62, 0.36, 0.55), 1.0)
-	draw_line(Vector2(0.0, h), Vector2(w, h), Color(0.75, 0.62, 0.36, 0.55), 1.0)
-	draw_line(Vector2(w * 0.5, 2.0), Vector2(w * 0.5, 7.0), Color(1.0, 0.88, 0.45, 0.90), 1.5)
+	draw_rect(Rect2(0.0, 0.0, w, h), Color(0.031, 0.063, 0.141, 0.78))
+	draw_line(Vector2(0.0, 0.0), Vector2(w, 0.0), Color(0.0, 0.941, 1.0, 0.62), 1.2)
+	draw_line(Vector2(0.0, h), Vector2(w, h), Color(0.0, 0.941, 1.0, 0.40), 1.0)
+	var tri := PackedVector2Array([Vector2(w * 0.5 - 5.0, 1.0), Vector2(w * 0.5 + 5.0, 1.0), Vector2(w * 0.5, 8.0)])
+	draw_colored_polygon(tri, Color(0.0, 0.941, 1.0, 0.96))
+
+	# Fine ruler ticks across compass strip
+	for ti in range(1, 24):
+		var tx := (float(ti) / 24.0) * w
+		var tick_h := 5.0 if ti % 4 == 0 else 3.0
+		draw_line(Vector2(tx, 1.0), Vector2(tx, 1.0 + tick_h), Color(0.54, 0.68, 0.84, 0.35), 1.0)
 
 	var heading := wrapf(-_player_yaw, -PI, PI)
 	var half_fov := COMPASS_FOV_RAD * 0.5
@@ -130,11 +137,11 @@ func _draw() -> void:
 			var cx := w * 0.5 + (rel / half_fov) * usable_half
 			var lbl := str(c["label"])
 			var is_main := lbl.length() == 1
-			draw_line(Vector2(cx, h - 5.0), Vector2(cx, h - 1.0), Color(0.82, 0.84, 0.88, 0.65), 1.0)
+			draw_line(Vector2(cx, h - 5.0), Vector2(cx, h - 1.0), Color(0.0, 0.941, 1.0, 0.72), 1.2)
 			if _font != null:
-				var fsize := 12 if is_main else 10
-				var col := Color(0.98, 0.84, 0.44, 0.95) if lbl == "N" else Color(0.84, 0.88, 0.94, 0.85)
-				draw_string(_font, Vector2(cx - (4.0 if is_main else 8.0), mid_y + 4.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col)
+				var fsize := 11 if is_main else 9
+				var col := Color(0.0, 0.941, 1.0, 0.98) if lbl == "N" else Color(0.88, 0.94, 1.0, 0.88)
+				draw_string(_font, Vector2(cx - (4.5 if is_main else 8.0), mid_y + 5.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col)
 
 	var max_sq := MAX_MARKER_DIST_M * MAX_MARKER_DIST_M
 	for p in _nearby_pois:
@@ -145,10 +152,9 @@ func _draw() -> void:
 		var proj := project_bearing_to_x(Vector3(px, 0.0, pz), _player_pos, _player_yaw, w, COMPASS_FOV_RAD)
 		if not bool(proj["visible"]):
 			continue
-		var mx := float(proj["x"])
 		var disc := bool(p.get("discovered", false))
 		var ptype := str(p.get("type", "settlement"))
-		_draw_poi_icon(Vector2(mx, mid_y), ptype, disc, color_for_poi_type(ptype, disc))
+		_draw_poi_icon(Vector2(float(proj["x"]), mid_y + 2.0), ptype, disc, color_for_poi_type(ptype, disc))
 
 
 func _draw_poi_icon(pos: Vector2, ptype: String, discovered: bool, col: Color) -> void:
@@ -158,7 +164,5 @@ func _draw_poi_icon(pos: Vector2, ptype: String, discovered: bool, col: Color) -
 		else: draw_arc(pos, r, 0.0, TAU, 14, col, 1.4)
 		return
 	var pts := PackedVector2Array([pos + Vector2(0.0, -r), pos + Vector2(r, 0.0), pos + Vector2(0.0, r), pos + Vector2(-r, 0.0)])
-	if discovered:
-		draw_colored_polygon(pts, col)
-	else:
-		draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), col, 1.4)
+	if discovered: draw_colored_polygon(pts, col)
+	else: draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), col, 1.4)

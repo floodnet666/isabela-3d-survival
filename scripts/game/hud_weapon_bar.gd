@@ -1,8 +1,9 @@
 class_name HUDWeaponBar
 extends VBoxContainer
-## Bottom 1-6 weapon loadout hotbar with active highlight, magazine/battery readout, and reload status.
+## Bottom Dot-Z 7-slot weapon dock with cached StyleBoxFlat flyweights, glowing cyan active border, and reload status pill.
 
 const WeaponLoadoutRef := preload("res://scripts/game/weapon_loadout.gd")
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
 
 var _status_lbl: Label
 var _slot_panels: Array[PanelContainer] = []
@@ -16,15 +17,15 @@ var _last_status_txt: String = "__init__"
 
 func build() -> void:
 	_ensure_styles()
-	set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	offset_left = 300.0
-	offset_right = -40.0
-	offset_top = -105.0
+	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	offset_left = -425.0
+	offset_right = 425.0
+	offset_top = -98.0
 	offset_bottom = -14.0
+	add_theme_constant_override("separation", 5)
 
 	_status_lbl = Label.new()
-	_status_lbl.add_theme_font_size_override("font_size", 14)
-	_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.72, 0.25))
+	ThemeRef.style_label(_status_lbl, 13, ThemeRef.AMBER.lightened(0.25), true, 3)
 	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_status_lbl)
 
@@ -35,11 +36,12 @@ func build() -> void:
 	for i in range(7):
 		var p := PanelContainer.new()
 		p.custom_minimum_size = Vector2(114.0, 56.0)
+		p.add_theme_stylebox_override("panel", _style_idle)
 		var l := Label.new()
 		l.text = "[%d]" % (i + 1)
-		l.add_theme_font_size_override("font_size", 12)
-		l.add_theme_color_override("font_color", Color.WHITE)
+		ThemeRef.style_label(l, 12, ThemeRef.TEXT_MAIN, false, 2)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		p.add_child(l)
 		bar.add_child(p)
 		_slot_panels.append(p)
@@ -77,7 +79,7 @@ func refresh(lo: WeaponLoadoutRef) -> void:
 		elif at == "battery":
 			ammo_txt = "%d%%" % roundi((float(st["battery"]) / maxf(1.0, float(st["battery_max"]))) * 100.0)
 		var label_name := "SNIPER" if str(st.get("id", "")) == "sniper" else str(st["display_name"])
-		var full_txt := "[%d] %s\n%s" % [i + 1, label_name, ammo_txt]
+		var full_txt := "[%d] %s\n%s" % [i + 1, label_name.to_upper(), ammo_txt]
 		if _last_slot_sig[i] != full_txt:
 			_last_slot_sig[i] = full_txt
 			_slot_labels[i].text = full_txt
@@ -85,18 +87,20 @@ func refresh(lo: WeaponLoadoutRef) -> void:
 		if _last_slot_sel[i] != sel:
 			_last_slot_sel[i] = sel
 			_slot_panels[i].add_theme_stylebox_override("panel", _style_selected if sel == 1 else _style_idle)
+			_slot_labels[i].add_theme_color_override("font_color", ThemeRef.CYAN.lightened(0.45) if sel == 1 else ThemeRef.TEXT_MAIN)
 
 
 func _ensure_styles() -> void:
 	if _style_selected == null:
 		_style_selected = StyleBoxFlat.new()
-		_style_selected.bg_color = Color(0.10, 0.22, 0.34, 0.92)
-		_style_selected.border_color = Color(0.22, 0.85, 1.0)
+		_style_selected.bg_color = Color(0.04, 0.22, 0.34, 0.92)
+		_style_selected.border_color = ThemeRef.CYAN
 		_style_selected.set_border_width_all(2)
-		_style_selected.set_corner_radius_all(6)
+		_style_selected.border_width_top = 3
+		_style_selected.set_corner_radius_all(4)
 	if _style_idle == null:
 		_style_idle = StyleBoxFlat.new()
-		_style_idle.bg_color = Color(0.06, 0.09, 0.14, 0.78)
-		_style_idle.border_color = Color(0.30, 0.38, 0.48)
+		_style_idle.bg_color = Color(0.031, 0.063, 0.141, 0.82)
+		_style_idle.border_color = Color(ThemeRef.SLATE.r, ThemeRef.SLATE.g, ThemeRef.SLATE.b, 0.60)
 		_style_idle.set_border_width_all(1)
-		_style_idle.set_corner_radius_all(6)
+		_style_idle.set_corner_radius_all(4)

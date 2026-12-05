@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PROJETO ISABELA 3D — Configurações</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Public+Sans:wght@500;700&amp;family=Sora:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#ffb2b7",
+            "background": "#0e112a",
+            "on-primary": "#00363a",
+            "on-surface": "#dfe0ff",
+            "surface-bright": "#343752",
+            "inverse-primary": "#006970",
+            "surface-container-high": "#252842",
+            "inverse-on-surface": "#2b2e49",
+            "surface-container-lowest": "#090c25",
+            "surface-container-highest": "#30334d",
+            "surface": "#0e112a",
+            "primary-fixed": "#7df4ff",
+            "outline": "#849495",
+            "surface-tint": "#00dbe9",
+            "surface-container": "#1b1e37",
+            "on-primary-fixed-variant": "#004f54",
+            "on-error-container": "#ffdad6",
+            "error-container": "#93000a",
+            "on-secondary-container": "#5b0017",
+            "on-secondary": "#67001c",
+            "surface-variant": "#30334d",
+            "error": "#ffb4ab",
+            "on-surface-variant": "#b9cacb",
+            "tertiary-fixed": "#ffdcc4",
+            "inverse-surface": "#dfe0ff",
+            "primary": "#dbfcff",
+            "outline-variant": "#3b494b",
+            "on-secondary-fixed": "#40000e",
+            "secondary-container": "#ff506c",
+            "secondary-fixed": "#ffdadb",
+            "surface-dim": "#0e112a",
+            "on-tertiary-fixed": "#2f1500",
+            "primary-container": "#00f0ff",
+            "on-secondary-fixed-variant": "#91002b",
+            "tertiary-fixed-dim": "#ffb77f",
+            "on-tertiary-container": "#924c00",
+            "secondary-fixed-dim": "#ffb2b7",
+            "tertiary-container": "#ffd0ae",
+            "on-background": "#dfe0ff",
+            "primary-fixed-dim": "#00dbe9",
+            "on-primary-fixed": "#002022",
+            "on-primary-container": "#006970",
+            "tertiary": "#fff3ed",
+            "on-error": "#690005",
+            "surface-container-low": "#161933",
+            "on-tertiary-fixed-variant": "#6f3900",
+            "on-tertiary": "#4e2600"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Sora"
+            ],
+            "label": [
+              "Public Sans"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 45-degree diagonal dashed diamond grid */
+    .bg-dotz-grid {
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 4px,
+          transparent 4px,
+          transparent 14px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 4px,
+          transparent 4px,
+          transparent 14px
+        );
+    }
+
+    /* Subtle horizontal scanlines */
+    .bg-scanlines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 240, 255, 0.03) 0px,
+        rgba(0, 240, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    /* Trapezoidal angled-shoulder tab */
+    .tab-trapezoid {
+      clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 100%, 0% 100%);
+    }
+
+    /* Skewed parallelogram segmented counters */
+    .skew-segment {
+      transform: skewX(-18deg);
+    }
+    .skew-segment > * {
+      transform: skewX(18deg);
+    }
+
+    /* Custom Dot-Z Range Slider */
+    input[type="range"].dotz-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].dotz-range:focus {
+      outline: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-fixed overflow-x-hidden">
+<!-- Full-screen dimmed midnight navy & magenta-teal radial backdrop with 45-degree diagonal dashed diamond grid -->
+<div class="fixed inset-0 pointer-events-none z-0 bg-surface-container-lowest">
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(110,24,89,0.42)_0%,_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(12,51,88,0.55)_0%,_transparent_60%)]"></div>
+<div class="absolute inset-0 bg-dotz-grid opacity-80"></div>
+<div class="absolute inset-0 bg-surface-container-lowest/45"></div>
+</div>
+<!-- Main Modal Viewport -->
+<main class="relative z-10 min-h-screen w-full flex flex-col justify-between px-4 sm:px-8 lg:px-12 py-5 max-w-7xl mx-auto">
+<!-- Top Header Row -->
+<header class="flex flex-wrap items-center justify-between gap-4 mb-5">
+<!-- Left: Circular double-ring neon cyan '<' Back button + Title -->
+<div class="flex items-center gap-4">
+<button aria-label="Voltar" class="group relative w-12 h-12 rounded-full flex items-center justify-center border border-primary-container/80 bg-surface-container-lowest/80 shadow-[0_0_16px_rgba(0,240,255,0.35)] hover:shadow-[0_0_24px_rgba(0,240,255,0.65)] hover:bg-primary-container/15 transition-all duration-200 active:scale-95" id="btn-back" type="button">
+<span class="absolute inset-1 rounded-full border border-primary-container/40 group-hover:border-primary-container/80 transition-colors"></span>
+<span class="material-symbols-outlined text-primary-container text-2xl font-bold" data-icon="chevron_left">chevron_left</span>
+</button>
+<div class="flex flex-col">
+<div class="flex items-center gap-3 flex-wrap">
+<h1 class="font-headline text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-widest text-primary drop-shadow-[0_0_12px_rgba(0,240,255,0.45)]">
+              CONFIGURAÇÕES
+            </h1>
+<span class="font-mono-tabular text-xs sm:text-sm font-bold tracking-wider px-2.5 py-0.5 rounded border border-primary-container/40 bg-primary-container/10 text-primary-container">
+              [LB / RB: Abas]
+            </span>
+</div>
+<p class="text-xs tracking-widest text-on-surface-variant font-label mt-0.5">
+            PROJETO ISABELA 3D // SISTEMA TÁTICO DOT-Z
+          </p>
+</div>
+</div>
+<!-- Right: Skewed segmented status counters -->
+<div class="hidden md:flex items-center gap-3">
+<div class="skew-segment px-4 py-1.5 bg-surface-container-low/80 border border-primary-container/40 shadow-[0_0_12px_rgba(0,240,255,0.15)]">
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-label tracking-widest text-on-surface-variant">PING</span>
+<span class="font-mono-tabular text-sm font-bold text-primary-container">18ms</span>
+</div>
+</div>
+<div class="skew-segment px-4 py-1.5 bg-surface-container-low/80 border border-primary-container/40 shadow-[0_0_12px_rgba(0,240,255,0.15)]">
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-label tracking-widest text-on-surface-variant">FPS</span>
+<span class="font-mono-tabular text-sm font-bold text-primary">144</span>
+</div>
+</div>
+<div class="skew-segment px-4 py-1.5 bg-surface-container-low/80 border border-secondary-container/50 shadow-[0_0_12px_rgba(255,80,108,0.15)]">
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-label tracking-widest text-on-surface-variant">BUILD</span>
+<span class="font-mono-tabular text-sm font-bold text-secondary">v0.9.4</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Centered Dark-Glass Settings Window -->
+<section class="relative flex-1 flex flex-col justify-center my-2">
+<!-- Top Tab Strip with 3 raised trapezoidal angled-shoulder tabs -->
+<div class="flex items-end gap-1.5 sm:gap-2.5 pl-4 sm:pl-8 relative z-20 -mb-px">
+<button class="settings-tab tab-trapezoid relative px-7 sm:px-10 py-3 font-headline text-sm sm:text-base font-bold tracking-widest transition-all duration-200 bg-surface-container-lowest/90 text-primary-container border-t-2 border-primary-container shadow-[0_-4px_18px_rgba(0,240,255,0.35)]" data-tab="audio" type="button">
+<span class="relative z-10 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg" data-icon="volume_up">volume_up</span>
+<span>ÁUDIO</span>
+</span>
+</button>
+<button class="settings-tab tab-trapezoid relative px-7 sm:px-10 py-2.5 font-headline text-sm sm:text-base font-bold tracking-widest transition-all duration-200 bg-surface-container-low/65 text-on-surface-variant hover:text-primary hover:bg-surface-container/80 border-t border-outline-variant/50" data-tab="video" type="button">
+<span class="relative z-10 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg" data-icon="monitor">monitor</span>
+<span>VÍDEO</span>
+</span>
+</button>
+<button class="settings-tab tab-trapezoid relative px-7 sm:px-10 py-2.5 font-headline text-sm sm:text-base font-bold tracking-widest transition-all duration-200 bg-surface-container-low/65 text-on-surface-variant hover:text-primary hover:bg-surface-container/80 border-t border-outline-variant/50" data-tab="controls" type="button">
+<span class="relative z-10 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg" data-icon="sports_esports">sports_esports</span>
+<span>CONTROLES</span>
+</span>
+</button>
+</div>
+<!-- Dark-Glass Modal Panel -->
+<div class="relative bg-surface-container-lowest/85 backdrop-blur-md border border-primary-container/80 shadow-[0_0_35px_rgba(0,240,255,0.18)] p-6 sm:p-8 lg:p-10 overflow-hidden">
+<!-- Luminous teal top-inner gradient wash beneath active tab -->
+<div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-primary-container/15 via-primary-container/5 to-transparent"></div>
+<!-- Subtle horizontal scanlines -->
+<div class="pointer-events-none absolute inset-0 bg-scanlines opacity-70"></div>
+<!-- Corner Micro-Brackets -->
+<span class="pointer-events-none absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-primary-container"></span>
+<span class="pointer-events-none absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-primary-container"></span>
+<span class="pointer-events-none absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-primary-container"></span>
+<span class="pointer-events-none absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-primary-container"></span>
+<!-- Two-Column Settings Interior -->
+<div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+<!-- Left Column: ÁUDIO -->
+<div class="lg:col-span-6 flex flex-col gap-6" id="col-audio">
+<div class="flex items-center justify-between border-b border-primary-container/30 pb-2.5">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 bg-primary-container shadow-[0_0_8px_rgba(0,240,255,0.9)]"></span>
+<h2 class="font-headline text-lg font-bold tracking-widest text-primary">ÁUDIO</h2>
+</div>
+<span class="font-mono-tabular text-xs tracking-widest text-primary-container/80">MIXER // 24-BIT</span>
+</div>
+<!-- Slider 1: Volume Geral -->
+<div class="space-y-2.5" data-slider-group="">
+<div class="flex items-center justify-between">
+<label class="text-sm sm:text-base font-medium text-on-surface tracking-wide" for="slider-master">
+                  Volume Geral
+                </label>
+<span class="font-mono-tabular text-sm font-bold text-primary-container drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]" id="val-master">
+                  65%
+                </span>
+</div>
+<div class="relative h-8 flex items-center">
+<!-- Track Background -->
+<div class="w-full h-2 rounded-full bg-surface-container-high border border-primary-container/30 overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-container/60 to-primary-container shadow-[0_0_12px_rgba(0,240,255,0.8)]" id="fill-master" style="width: 65%;"></div>
+</div>
+<!-- Glowing Circular Double-Ring '>>' Thumb -->
+<div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-primary-container shadow-[0_0_14px_rgba(0,240,255,0.9)] flex items-center justify-center" id="thumb-master" style="left: 65%;">
+<span class="absolute inset-0.5 rounded-full border border-primary-container/40"></span>
+<span class="font-mono-tabular text-[10px] font-bold text-primary-container leading-none">&gt;&gt;</span>
+</div>
+<input class="dotz-range absolute inset-0 w-full h-full opacity-0" id="slider-master" max="100" min="0" type="range" value="65"/>
+</div>
+</div>
+<!-- Slider 2: Volume da Música -->
+<div class="space-y-2.5" data-slider-group="">
+<div class="flex items-center justify-between">
+<label class="text-sm sm:text-base font-medium text-on-surface tracking-wide" for="slider-music">
+                  Volume da Música
+                </label>
+<span class="font-mono-tabular text-sm font-bold text-primary-container drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]" id="val-music">
+                  65%
+                </span>
+</div>
+<div class="relative h-8 flex items-center">
+<div class="w-full h-2 rounded-full bg-surface-container-high border border-primary-container/30 overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-container/60 to-primary-container shadow-[0_0_12px_rgba(0,240,255,0.8)]" id="fill-music" style="width: 65%;"></div>
+</div>
+<div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-primary-container shadow-[0_0_14px_rgba(0,240,255,0.9)] flex items-center justify-center" id="thumb-music" style="left: 65%;">
+<span class="absolute inset-0.5 rounded-full border border-primary-container/40"></span>
+<span class="font-mono-tabular text-[10px] font-bold text-primary-container leading-none">&gt;&gt;</span>
+</div>
+<input class="dotz-range absolute inset-0 w-full h-full opacity-0" id="slider-music" max="100" min="0" type="range" value="65"/>
+</div>
+</div>
+<!-- Slider 3: Efeitos Sonoros (SFX) -->
+<div class="space-y-2.5" data-slider-group="">
+<div class="flex items-center justify-between">
+<label class="text-sm sm:text-base font-medium text-on-surface tracking-wide" for="slider-sfx">
+                  Efeitos Sonoros (SFX)
+                </label>
+<span class="font-mono-tabular text-sm font-bold text-primary-container drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]" id="val-sfx">
+                  65%
+                </span>
+</div>
+<div class="relative h-8 flex items-center">
+<div class="w-full h-2 rounded-full bg-surface-container-high border border-primary-container/30 overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-container/60 to-primary-container shadow-[0_0_12px_rgba(0,240,255,0.8)]" id="fill-sfx" style="width: 65%;"></div>
+</div>
+<div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-primary-container shadow-[0_0_14px_rgba(0,240,255,0.9)] flex items-center justify-center" id="thumb-sfx" style="left: 65%;">
+<span class="absolute inset-0.5 rounded-full border border-primary-container/40"></span>
+<span class="font-mono-tabular text-[10px] font-bold text-primary-container leading-none">&gt;&gt;</span>
+</div>
+<input class="dotz-range absolute inset-0 w-full h-full opacity-0" id="slider-sfx" max="100" min="0" type="range" value="65"/>
+</div>
+</div>
+</div>
+<!-- Right Column: VÍDEO & CONTROLES PREVIEW -->
+<div class="lg:col-span-6 flex flex-col gap-5 lg:border-l lg:border-primary-container/20 lg:pl-10" id="col-preview">
+<div class="flex items-center justify-between border-b border-primary-container/30 pb-2.5">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 bg-primary-container shadow-[0_0_8px_rgba(0,240,255,0.9)]"></span>
+<h2 class="font-headline text-lg font-bold tracking-widest text-primary">VÍDEO &amp; CONTROLES PREVIEW</h2>
+</div>
+<span class="font-mono-tabular text-xs tracking-widest text-primary-container/80">HUD // SYNC</span>
+</div>
+<!-- Pill-outlined glowing cyan toggles -->
+<div class="space-y-3.5">
+<!-- Toggle 1: Tela Cheia (Fullscreen) -->
+<div class="flex items-center justify-between py-1.5">
+<span class="text-sm sm:text-base font-medium text-on-surface">Tela Cheia (Fullscreen)</span>
+<button aria-checked="true" class="dotz-toggle relative w-14 h-7 rounded-full border border-primary-container bg-primary-container/20 shadow-[0_0_12px_rgba(0,240,255,0.35)] transition-all duration-200 p-1 flex items-center justify-end" data-toggle="fullscreen" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-primary-container shadow-[0_0_10px_rgba(0,240,255,0.95)] transition-transform duration-200"></span>
+</button>
+</div>
+<!-- Toggle 2: Sincronização Vertical (V-Sync) -->
+<div class="flex items-center justify-between py-1.5">
+<span class="text-sm sm:text-base font-medium text-on-surface">Sincronização Vertical (V-Sync)</span>
+<button aria-checked="false" class="dotz-toggle relative w-14 h-7 rounded-full border border-outline-variant bg-surface-container-high/80 transition-all duration-200 p-1 flex items-center justify-start" data-toggle="vsync" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-on-surface-variant transition-transform duration-200"></span>
+</button>
+</div>
+<!-- Toggle 3: Iniciar em 1ª Pessoa (FPS) -->
+<div class="flex items-center justify-between py-1.5">
+<span class="text-sm sm:text-base font-medium text-on-surface">Iniciar em 1ª Pessoa (FPS)</span>
+<button aria-checked="true" class="dotz-toggle relative w-14 h-7 rounded-full border border-primary-container bg-primary-container/20 shadow-[0_0_12px_rgba(0,240,255,0.35)] transition-all duration-200 p-1 flex items-center justify-end" data-toggle="fps" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-primary-container shadow-[0_0_10px_rgba(0,240,255,0.95)] transition-transform duration-200"></span>
+</button>
+</div>
+</div>
+<!-- Pill-outlined stepper/selector for Qualidade Gráfica -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+<span class="text-sm sm:text-base font-medium text-on-surface">Qualidade Gráfica</span>
+<div class="inline-flex items-center rounded-full border border-primary-container/60 bg-surface-container-low/90 p-1 shadow-[0_0_12px_rgba(0,240,255,0.15)]">
+<button class="quality-btn px-3.5 py-1 rounded-full text-xs font-headline font-bold tracking-wider text-on-surface-variant hover:text-primary transition-all" data-quality="Baixo" type="button">
+                  Baixo
+                </button>
+<button class="quality-btn px-3.5 py-1 rounded-full text-xs font-headline font-bold tracking-wider text-on-surface-variant hover:text-primary transition-all" data-quality="Médio" type="button">
+                  Médio
+                </button>
+<button class="quality-btn px-3.5 py-1 rounded-full text-xs font-headline font-bold tracking-wider bg-primary-container text-on-primary-fixed shadow-[0_0_10px_rgba(0,240,255,0.7)] transition-all" data-quality="Alto" type="button">
+                  Alto
+                </button>
+</div>
+</div>
+<!-- Campo de Visão (FOV) Slider -->
+<div class="space-y-2.5 pt-1" data-slider-group="">
+<div class="flex items-center justify-between">
+<label class="text-sm sm:text-base font-medium text-on-surface tracking-wide" for="slider-fov">
+                  Campo de Visão (FOV)
+                </label>
+<span class="font-mono-tabular text-sm font-bold text-primary-container drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]" id="val-fov">
+                  75°
+                </span>
+</div>
+<div class="relative h-8 flex items-center">
+<div class="w-full h-2 rounded-full bg-surface-container-high border border-primary-container/30 overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-container/60 to-primary-container shadow-[0_0_12px_rgba(0,240,255,0.8)]" id="fill-fov" style="width: 37.5%;"></div>
+</div>
+<div class="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-primary-container shadow-[0_0_14px_rgba(0,240,255,0.9)] flex items-center justify-center" id="thumb-fov" style="left: 37.5%;">
+<span class="absolute inset-0.5 rounded-full border border-primary-container/40"></span>
+<span class="font-mono-tabular text-[10px] font-bold text-primary-container leading-none">&gt;&gt;</span>
+</div>
+<input class="dotz-range absolute inset-0 w-full h-full opacity-0" id="slider-fov" max="100" min="60" type="range" value="75"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom-Right Footer: Two Dot-Z scanline rectangular buttons -->
+<footer class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-5">
+<div class="text-xs font-mono-tabular tracking-widest text-primary-container/90 opacity-0 transition-opacity duration-300" id="status-toast">
+        // CONFIGURAÇÕES SINCRONIZADAS
+      </div>
+<div class="flex flex-wrap items-center justify-end gap-4 w-full sm:w-auto">
+<!-- Secondary Slate/Cyan Button -->
+<button class="group relative px-6 py-3 bg-surface-container-low/90 border border-primary-container/50 text-on-surface hover:text-primary hover:border-primary-container font-headline text-xs sm:text-sm font-bold tracking-widest transition-all duration-200 active:scale-95 overflow-hidden" id="btn-reset" type="button">
+<span class="pointer-events-none absolute inset-0 bg-scanlines opacity-60"></span>
+<span class="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-primary-container/50 group-hover:bg-primary-container transition-colors"></span>
+<span class="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-primary-container/50 group-hover:bg-primary-container transition-colors"></span>
+<span class="relative z-10">RESTAURAR PADRÕES</span>
+</button>
+<!-- Primary Bright Electric Cyan Button -->
+<button class="group relative px-7 py-3 bg-primary-container/20 hover:bg-primary-container/30 border border-primary-container text-primary-container shadow-[0_0_20px_rgba(0,240,255,0.3)] hover:shadow-[0_0_28px_rgba(0,240,255,0.55)] font-headline text-xs sm:text-sm font-bold tracking-widest transition-all duration-200 active:scale-95 overflow-hidden" id="btn-save" type="button">
+<span class="pointer-events-none absolute inset-0 bg-scanlines opacity-80"></span>
+<span class="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-primary-container shadow-[0_0_8px_rgba(0,240,255,1)]"></span>
+<span class="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-primary-container shadow-[0_0_8px_rgba(0,240,255,1)]"></span>
+<span class="relative z-10">SALVAR E VOLTAR [ESC / B]</span>
+</button>
+</div>
+</footer>
+</main>
+<script>
+    (function () {
+      const bindSlider = (inputId, fillId, thumbId, valId, suffix) => {
+        const input = document.getElementById(inputId);
+        const fill = document.getElementById(fillId);
+        const thumb = document.getElementById(thumbId);
+        const val = document.getElementById(valId);
+
+        const update = () => {
+          const min = Number(input.min);
+          const max = Number(input.max);
+          const current = Number(input.value);
+          const pct = ((current - min) / (max - min)) * 100;
+          fill.style.width = pct + '%';
+          thumb.style.left = pct + '%';
+          val.textContent = current + suffix;
+        };
+
+        input.addEventListener('input', update);
+        update();
+        return { input, update };
+      };
+
+      const sliders = {
+        master: bindSlider('slider-master', 'fill-master', 'thumb-master', 'val-master', '%'),
+        music: bindSlider('slider-music', 'fill-music', 'thumb-music', 'val-music', '%'),
+        sfx: bindSlider('slider-sfx', 'fill-sfx', 'thumb-sfx', 'val-sfx', '%'),
+        fov: bindSlider('slider-fov', 'fill-fov', 'thumb-fov', 'val-fov', '°')
+      };
+
+      // Toggles
+      const toggles = document.querySelectorAll('.dotz-toggle');
+      const setToggleState = (btn, checked) => {
+        btn.setAttribute('aria-checked', String(checked));
+        const knob = btn.querySelector('span');
+        if (checked) {
+          btn.classList.remove('border-outline-variant', 'bg-surface-container-high/80', 'justify-start');
+          btn.classList.add('border-primary-container', 'bg-primary-container/20', 'shadow-[0_0_12px_rgba(0,240,255,0.35)]', 'justify-end');
+          knob.classList.remove('bg-on-surface-variant');
+          knob.classList.add('bg-primary-container', 'shadow-[0_0_10px_rgba(0,240,255,0.95)]');
+        } else {
+          btn.classList.remove('border-primary-container', 'bg-primary-container/20', 'shadow-[0_0_12px_rgba(0,240,255,0.35)]', 'justify-end');
+          btn.classList.add('border-outline-variant', 'bg-surface-container-high/80', 'justify-start');
+          knob.classList.remove('bg-primary-container', 'shadow-[0_0_10px_rgba(0,240,255,0.95)]');
+          knob.classList.add('bg-on-surface-variant');
+        }
+      };
+
+      toggles.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isChecked = btn.getAttribute('aria-checked') === 'true';
+          setToggleState(btn, !isChecked);
+        });
+      });
+
+      // Quality Stepper
+      const qualityBtns = document.querySelectorAll('.quality-btn');
+      const setQuality = (selected) => {
+        qualityBtns.forEach((btn) => {
+          const isMatch = btn.dataset.quality === selected;
+          if (isMatch) {
+            btn.classList.remove('text-on-surface-variant', 'hover:text-primary');
+            btn.classList.add('bg-primary-container', 'text-on-primary-fixed', 'shadow-[0_0_10px_rgba(0,240,255,0.7)]');
+          } else {
+            btn.classList.remove('bg-primary-container', 'text-on-primary-fixed', 'shadow-[0_0_10px_rgba(0,240,255,0.7)]');
+            btn.classList.add('text-on-surface-variant', 'hover:text-primary');
+          }
+        });
+      };
+
+      qualityBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setQuality(btn.dataset.quality));
+      });
+
+      // Tabs
+      const tabs = document.querySelectorAll('.settings-tab');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => {
+            t.classList.remove('py-3', 'bg-surface-container-lowest/90', 'text-primary-container', 'border-t-2', 'border-primary-container', 'shadow-[0_-4px_18px_rgba(0,240,255,0.35)]');
+            t.classList.add('py-2.5', 'bg-surface-container-low/65', 'text-on-surface-variant', 'border-t', 'border-outline-variant/50');
+          });
+          tab.classList.remove('py-2.5', 'bg-surface-container-low/65', 'text-on-surface-variant', 'border-t', 'border-outline-variant/50');
+          tab.classList.add('py-3', 'bg-surface-container-lowest/90', 'text-primary-container', 'border-t-2', 'border-primary-container', 'shadow-[0_-4px_18px_rgba(0,240,255,0.35)]');
+        });
+      });
+
+      // Toast helper
+      const toast = document.getElementById('status-toast');
+      let toastTimer;
+      const showToast = (msg) => {
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+      };
+
+      // Reset Defaults
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        sliders.master.input.value = 65;
+        sliders.music.input.value = 65;
+        sliders.sfx.input.value = 65;
+        sliders.fov.input.value = 75;
+        Object.values(sliders).forEach((s) => s.update());
+
+        setToggleState(document.querySelector('[data-toggle="fullscreen"]'), true);
+        setToggleState(document.querySelector('[data-toggle="vsync"]'), false);
+        setToggleState(document.querySelector('[data-toggle="fps"]'), true);
+        setQuality('Alto');
+        showToast('// PADRÕES RESTAURADOS');
+      });
+
+      // Save & Back
+      document.getElementById('btn-save').addEventListener('click', () => {
+        showToast('// CONFIGURAÇÕES SALVAS COM SUCESSO');
+      });
+    })();
+  </script>
+</body></html>

@@ -82,7 +82,7 @@ Jogo de ação e sobrevivência em ondas 3D desenvolvido em **Godot Engine `4.7.
 
 ---
 
-## Como Rodar a Suíte de Testes (33 Suítes Headless)
+## Como Rodar a Suíte de Testes (35 Suítes Headless)
 Antes de enviar qualquer Pull Request, execute todas as suítes automatizadas via terminal (ajuste o caminho do executável Godot 4.7.2 para o seu sistema):
 
 **Windows (PowerShell):**

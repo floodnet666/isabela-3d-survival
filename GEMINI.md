@@ -10,15 +10,15 @@ Este arquivo fornece contexto técnico estruturado para agentes de IA (Antigravi
 - **Arte 3D / Pipeline:** Blender `5.2+` (`.blend` em `blend_sources/`, exportação `.glb` Y-up em `assets/`)
 - **Fonte Única de Balanceamento:** `data/game_balance.json` (lido por `scripts/game/balance_db.gd`)
 - **Cena Inicial (`run/main_scene` em `project.godot`):** `res://scenes/game/main_menu.tscn` (Menu Principal → `res://scenes/game/playable_arena.tscn`)
-- **CI Automático (`.github/workflows/godot-tests.yml`):** roda em todo `push` e `pull_request` para `main`, aplicando trava `< 300` linhas em `scripts/game/*.gd` e executando todas as `33` suítes `tests/test_*.gd` em Linux headless (`lfs: false`).
+- **CI Automático (`.github/workflows/godot-tests.yml`):** roda em todo `push` e `pull_request` para `main`, aplicando trava `< 300` linhas em `scripts/game/*.gd` e executando todas as `35` suítes `tests/test_*.gd` em Linux headless (`lfs: false`).
 
 ---
 
-## 2. Mapa de Diretórios e Arquitetura (Estado Atual — `89` Scripts)
+## 2. Mapa de Diretórios e Arquitetura (Estado Atual — `96` Scripts)
 
 ```text
 res://
-├── .github/workflows/            # godot-tests.yml (trava < 300 linhas + 33 suítes headless)
+├── .github/workflows/            # godot-tests.yml (trava < 300 linhas + 35 suítes headless)
 ├── addons/
 │   ├── assets2godot/             # Assets2Godot v0.8.2 (GPLv2) — habilitado em project.godot
 │   └── terrain_3d/               # Terrain3D v1.1.0-stable (GDExtension Win/Linux x86_64) — habilitado em project.godot
@@ -47,19 +47,19 @@ res://
 │   ├── SM_Crate_Health/, SM_Crate_Ammo/, SM_Helmet_A/, SM_Helmet_B/
 │   ├── SM_Weapon_*/              # 7 slots: Pistol (1), Sniper (2), Shotgun (3), RocketLauncher (4), Katana (5), LaserGun (6), SMG (7)
 │   ├── audio/music/ & sfx/       # punk_rock_loop.ogg + 15+ SFX .ogg (com fallback procedural em ProceduralSFX)
-│   └── ui/main_menu_bg.png       # Arte do Menu Principal (mantida sem compressão destrutiva)
+│   ├── ui/                       # main_menu_bg.png, dotz/ (23 SVGs vetoriais), fonts/ (Orbitron & ChakraPetch SIL OFL 1.1)
 ├── blend_sources/                # Fontes .blend (Git LFS; .gdignore presente), gen_*_kits.py, gen_ancient_cavern.py, build_robot_tall.py, upgrade_isabela_master_rig.py, fix_isabela_face_and_eyes.py, retarget_samurai_anims.py, convert_sniper_and_lasergun.py, build_isabela_nomad_suit.py
 ├── data/
 │   ├── game_balance.json         # Fonte única de verdade Survival: arena, 5 biomas/WFC, player, 7 armas, pickups, droids, 4 mechs, bosses, skins, upgrades
 │   └── explore_world_spec.json   # Especificação do Modo Exploração: 7 biomas macro-climáticos, splines, LODs, scatter e assentamentos
-├── docs/                         # EXPLORE_EXPANSION_MASTER_PLAN.md, EXPLORE_PHASE_{1..4}_*.md, TRILHA_3_{PLAN,BOSSES_DESIGN}.md, ISABELA_MASTER_RIG_SPEC.md + refs T-pose
+├── docs/                         # EXPLORE_EXPANSION_MASTER_PLAN.md, EXPLORE_PHASE_{1..4}_*.md, TRILHA_3_{PLAN,BOSSES_DESIGN}.md, ISABELA_MASTER_RIG_SPEC.md, ui_stitch/ + refs T-pose
 ├── scenes/
 │   ├── main_isabela_scene.tscn   # Cena showcase Fase 6 (PROIBIDO alterar sem pedido explícito)
 │   ├── test_fase1..5_*.tscn      # Cenas de validação das Fases 1-5 (PROIBIDO alterar)
 │   └── game/                     # main_menu, playable_arena, explore_world, boss_sentinel, droid_{small,tall}_enemy, mech_{leela,mike,stan,george}
-├── scripts/game/                 # 89 scripts modulares (TODOS estritamente < 300 linhas)
-├── shaders/                      # shallow_mirror_water, arena_water, M_ArenaWater, 10 biome_*.gdshader, 4 vfx_*.gdshader, 3 explore_*.gdshader, 7 cavern_*.gdshader
-└── tests/                        # 33 suítes de testes headless Godot
+├── scripts/game/                 # 96 scripts modulares (TODOS estritamente < 300 linhas)
+├── shaders/                      # shallow_mirror_water, arena_water, M_ArenaWater, 10 biome_*.gdshader, 4 vfx_*.gdshader, 3 explore_*.gdshader, 7 cavern_*.gdshader, 3 ui_dotz_*.gdshader, 3 isabela_*_lookdev/sss.gdshader
+└── tests/                        # 35 suítes de testes headless Godot
 ```
 
 ### Módulos Principais (`scripts/game/*.gd`)
@@ -71,7 +71,7 @@ res://
 | **Player, Skins & Escudo** | `player_controller.gd` (`297`L, `shield_hp`), `player_skin_helper.gd` (`176`L, skins + `SM_Helmet_A/B` 30% escudo + ocultação de cabelo/capuz), `character_spring_helper.gd` (`SpringBoneSimulator3D` dinâmico para `Hair_*`/`Breast_*`/`Butt_*`), `player_hand_ik_helper.gd` (`IK` analítico 2 ossos mão esquerda TPS nas 7 armas), `player_camera_rig.gd` (zoom óptico `10×` Sniper + `free_look` `MMB`/`R3`), `player_animator.gd` (`299`L), `player_combat_helper.gd`, `fps_viewmodel.gd`, `fps_optic_helper.gd` |
 | **Armas & Pool `O(1)`** | `weapon_loadout.gd` (`292`L), `weapon_manager.gd` (`298`L), `weapon_pool_helper.gd` (pré-instancia as 7 armas TPS/FPS no boot), `projectile_controller.gd`, `pickup_crate.gd` |
 | **Inimigos, Bosses & VFX** | `enemy_droid.gd` (`296`L), `enemy_variants_helper.gd` (driver `AnimationPlayer` dos Mechs), `boss_sentinel.gd`, `boss_visuals_helper.gd`, `orbital_drop_pod.gd`, `aaa_vfx_library.gd` (fogo/shockwave/muzzle AAA pré-aquecidos), `weapon_vfx.gd` & `droid_destruction_vfx.gd` |
-| **Áudio, HUD & UI** | `audio_manager.gd`, `procedural_sfx.gd`, `main_menu_controller.gd`, `dune_backdrop.gd`, `hud_controller.gd` (`297`L), `hud_boss_bar.gd`, `hud_radar.gd`, `hud_crosshair.gd`, `hud_weapon_bar.gd`, `upgrade_modal_ui.gd`, `pause_modal_ui.gd`, `game_over_modal_ui.gd`, `settings_modal_ui.gd` (`291`L), `skin_selector_modal_ui.gd`, `anim_library_loader.gd` |
+| **Áudio, HUD, UI & Look-Dev** | `audio_manager.gd`, `procedural_sfx.gd`, `main_menu_controller.gd`, `dune_backdrop.gd`, `dotz_ui_{theme,widgets,backdrop}.gd` (Dot-Z MMORPG Sci-Fi UI Kit), `hud_controller.gd` (`297`L), `hud_boss_bar.gd`, `hud_radar.gd`, `hud_crosshair.gd`, `hud_weapon_bar.gd`, `upgrade_modal_ui.gd`, `pause_modal_ui.gd`, `game_over_modal_ui.gd`, `settings_modal_ui.gd` (`291`L), `skin_selector_modal_ui.gd`, `lookdev_{applier,panel_builder,preview_rig,profile_store}.gd` (Estúdio Look-Dev MetaHuman: SSS, olho e cabelo), `anim_library_loader.gd` |
 
 ---
 
@@ -104,7 +104,7 @@ res://
 ## 5. Protocolo Obrigatório de Verificação
 Antes de concluir qualquer alteração ou abrir PR:
 
-1. **Rodar todas as 33 suítes headless** (Windows PowerShell):
+1. **Rodar todas as 35 suítes headless** (Windows PowerShell):
 ```powershell
 $godot = "D:\Godot\Godot_v4.7.2-stable_win64_console.exe"
 Get-ChildItem tests\test_*.gd | Sort-Object Name | ForEach-Object {
@@ -155,5 +155,8 @@ Get-ChildItem scripts\game\*.gd | ForEach-Object {
     - **Esqueleto Mestre v2 (`92` ossos, `docs/ISABELA_MASTER_RIG_SPEC.md`) & `CharacterSpringHelper`:** adicionados `Breast_L/R` e `Butt_L/R` em `SK_Isabela_Leeloo.glb` e `SK_Isabela_Nomad.glb` com `SpringBoneSimulator3D` dinâmico;
     - **Katana Samurai, Zoom Óptico `10×` & Novos Modelos Sniper/Laser:** retargeting Mixamo em `Sword_Idle`/`Katana_Combo_1..3` (`SK_Isabela_Anims.glb`), zoom `10×` + luneta HUD na Sniper (`SM_Weapon_Sniper.glb` CS2 AWP) e Halo Infinite Arc Charger (`SM_Weapon_LaserGun.glb`);
     - **IK Analítico Mão Esquerda (`PlayerHandIKHelper`), `free_look` & Rig Facial:** IK 2 ossos em TPS nas 7 armas, câmera orbital livre (`MMB`/`R3`) e correção completa de pesos `Head`/`Neck`, olhos/cílios e texturas limpas em `SK_Isabela`, `SK_Isabela_Leeloo` e `SK_Isabela_Nomad` (`33/33` suítes PASS).
+  - **Sessão Atual (Estúdio Look-Dev MetaHuman & Dot-Z Sci-Fi UI Kit):**
+    - **Estúdio Look-Dev MetaHuman (`lookdev_*.gd`, `isabela_{skin_sss,eye_lookdev,hair_lookdev}.gdshader`):** ajustes em tempo real de SSS de pele, olho e cabelo com presets persistentes integrados ao seletor de skins (`test_metahuman_lookdev.gd`);
+    - **Dot-Z Sci-Fi UI Kit (`dotz_ui_{theme,widgets,backdrop}.gd`, `ui_dotz_{backdrop,panel,bar}.gdshader`):** redesign completo de todas as `19` telas/HUDs com fontes `Orbitron`/`ChakraPetch` (SIL OFL 1.1), `23` SVGs em `assets/ui/dotz/`, `docs/ui_stitch/` (`DESIGN_SYSTEM.md` + `5` telas) e atribuições em `THIRD_PARTY_NOTICES.md` (`35/35` suítes PASS).
 - **Próximas etapas planejadas:**
   - Adicionar modelo `.glb` final para `SK_Boss_Anubis` em `assets/` (seguindo `docs/TRILHA_3_PLAN.md` e `docs/references/`).

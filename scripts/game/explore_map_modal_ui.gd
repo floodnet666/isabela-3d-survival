@@ -1,8 +1,11 @@
 class_name ExploreMapModalUI
 extends ColorRect
-## [M] World Map modal with async WorkerThreadPool 128x128 topographic ImageTexture, vector roads/POIs, and discovery-gated Fast Travel.
+## Dot-Z [M] World Map modal with async 128x128 topographic map, tactical cyan grid, POI list & Fast Travel.
 
 const CompassRef := preload("res://scripts/game/explore_compass_bar.gd")
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
+const WidgetsRef := preload("res://scripts/game/dotz_ui_widgets.gd")
+const BackdropRef := preload("res://scripts/game/dotz_ui_backdrop.gd")
 
 signal fast_travel_requested(poi: Dictionary, dist_m: float)
 signal closed()
@@ -74,16 +77,13 @@ func start_async_map_generation(sampler: Variant) -> void:
 	)
 
 
-func wait_for_map_generation() -> bool:
-	return wait_for_generation_for_test()
-
-
+func wait_for_map_generation() -> bool: return wait_for_generation_for_test()
 func wait_for_generation_for_test() -> bool:
 	if _task_id >= 0: WorkerThreadPool.wait_for_task_completion(_task_id); _task_id = -1
 	_finalize_map_texture(); return _map_ready
-
 func is_map_ready() -> bool: _poll_async_map(); return _map_ready
 func get_map_texture() -> ImageTexture: _poll_async_map(); return _map_tex
+
 
 func _finalize_map_texture() -> void:
 	_mutex.lock(); var px := _pending_pixels; _pending_pixels = PackedByteArray(); _mutex.unlock()
@@ -108,7 +108,6 @@ func open_map(player_pos: Vector3, player_yaw: float, pois: Array[Dictionary], e
 	_player_pos = player_pos; _player_yaw = player_yaw; _pois = pois; _enemies = enemies
 	_rebuild_poi_list(); _refresh_selection_ui(); visible = true
 	if _canvas != null: _canvas.queue_redraw()
-
 
 func close() -> void: visible = false; closed.emit()
 
@@ -136,9 +135,7 @@ func try_fast_travel() -> bool:
 		if atmo != null and atmo.has_method("get_time_hours") and atmo.has_method("set_time_hours"):
 			atmo.call("set_time_hours", float(atmo.call("get_time_hours")) + clampf(dist / 450.0, 0.25, 6.0))
 	if _wm != null and _wm.has_method("teleport_to_coords") and _player != null:
-		var tx := float(chosen.get("spawn_x", chosen["x"]))
-		var tz := float(chosen.get("spawn_z", chosen["z"]))
-		_wm.call("teleport_to_coords", tx, tz, _player)
+		_wm.call("teleport_to_coords", float(chosen.get("spawn_x", chosen["x"])), float(chosen.get("spawn_z", chosen["z"])), _player)
 	close()
 	if _save_cb.is_valid(): _save_cb.call()
 	fast_travel_requested.emit(chosen, dist)
@@ -159,29 +156,45 @@ static func can_fast_travel(poi: Dictionary, player_pos: Vector3, enemies: Array
 
 func ensure_built() -> void:
 	if _built: return
-	_built = true; set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); color = Color(0.01, 0.02, 0.04, 0.84)
+	_built = true
+	BackdropRef.apply_modal_backdrop(self)
+	ThemeRef.apply_theme(self)
+
 	var center := CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(center)
-	var panel := PanelContainer.new(); panel.custom_minimum_size = Vector2(900.0, 580.0)
-	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.05, 0.07, 0.11, 0.96); sb.border_color = Color(0.32, 0.84, 0.98, 0.90)
-	sb.set_border_width_all(2); sb.set_corner_radius_all(10); sb.set_content_margin_all(18); panel.add_theme_stylebox_override("panel", sb); center.add_child(panel)
-	var root_v := VBoxContainer.new(); root_v.add_theme_constant_override("separation", 10); panel.add_child(root_v)
+	var panel := PanelContainer.new(); panel.custom_minimum_size = Vector2(940.0, 600.0)
+	WidgetsRef.attach_panel_fx(panel, ThemeRef.CYAN, 0.0, 0.22); center.add_child(panel)
+
+	var m := MarginContainer.new()
+	for s in ["margin_left", "margin_right", "margin_top", "margin_bottom"]: m.add_theme_constant_override(s, 20)
+	panel.add_child(m)
+
+	var root_v := VBoxContainer.new(); root_v.add_theme_constant_override("separation", 12); m.add_child(root_v)
+	var hdr_row := HBoxContainer.new(); hdr_row.add_theme_constant_override("separation", 12); root_v.add_child(hdr_row)
+	hdr_row.add_child(WidgetsRef.make_back_button(close))
 	var hdr := Label.new(); hdr.text = "MAPA TÁTICO DO SETOR (4096 × 4096 m)   •   [M / ESC] Fechar"
-	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hdr.add_theme_font_size_override("font_size", 19)
-	hdr.add_theme_color_override("font_color", Color(0.98, 0.82, 0.44)); root_v.add_child(hdr)
-	var hbox := HBoxContainer.new(); hbox.add_theme_constant_override("separation", 14); hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL; root_v.add_child(hbox)
-	_canvas = Control.new(); _canvas.custom_minimum_size = Vector2(500.0, 500.0)
-	_canvas.draw.connect(_draw_map_canvas); _canvas.gui_input.connect(_on_canvas_input); hbox.add_child(_canvas)
-	var side := VBoxContainer.new(); side.size_flags_horizontal = Control.SIZE_EXPAND_FILL; side.add_theme_constant_override("separation", 8); hbox.add_child(side)
-	var list_lbl := Label.new(); list_lbl.text = "LOCAIS DESCOBERTOS:"; list_lbl.add_theme_font_size_override("font_size", 13)
-	list_lbl.add_theme_color_override("font_color", Color(0.42, 0.90, 1.0)); side.add_child(list_lbl)
+	hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL; ThemeRef.style_label(hdr, 18, ThemeRef.TEXT_MAIN, true, 3); hdr_row.add_child(hdr)
+	hdr_row.add_child(WidgetsRef.make_stat_counter("SCANNER", "ATIVO", ThemeRef.CYAN))
+
+	var hbox := HBoxContainer.new(); hbox.add_theme_constant_override("separation", 16); hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL; root_v.add_child(hbox)
+	var map_frame := PanelContainer.new()
+	map_frame.add_theme_stylebox_override("panel", ThemeRef.panel_style(ThemeRef.CYAN, Color(0.02, 0.04, 0.10, 0.95), 2, 4))
+	hbox.add_child(map_frame)
+	_canvas = Control.new(); _canvas.custom_minimum_size = Vector2(510.0, 500.0)
+	_canvas.draw.connect(_draw_map_canvas); _canvas.gui_input.connect(_on_canvas_input); map_frame.add_child(_canvas)
+
+	var side := VBoxContainer.new(); side.size_flags_horizontal = Control.SIZE_EXPAND_FILL; side.add_theme_constant_override("separation", 10); hbox.add_child(side)
+	var list_lbl := Label.new(); list_lbl.text = "PONTOS DE INTERESSE DESCOBERTOS:"
+	ThemeRef.style_label(list_lbl, 12, ThemeRef.CYAN, true, 2); side.add_child(list_lbl)
 	_poi_list = ItemList.new(); _poi_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_poi_list.item_selected.connect(func(idx: int) -> void: select_poi_by_id(str(_poi_list.get_item_metadata(idx)))); side.add_child(_poi_list)
-	_info_lbl = Label.new(); _info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _info_lbl.add_theme_font_size_override("font_size", 13); side.add_child(_info_lbl)
-	_status_lbl = Label.new(); _status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _status_lbl.add_theme_font_size_override("font_size", 12)
-	_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.72, 0.35)); side.add_child(_status_lbl)
+	_info_lbl = Label.new(); _info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeRef.style_label(_info_lbl, 13, ThemeRef.TEXT_MAIN, false, 2); side.add_child(_info_lbl)
+	_status_lbl = Label.new(); _status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeRef.style_label(_status_lbl, 12, ThemeRef.AMBER.lightened(0.20), false, 2); side.add_child(_status_lbl)
+
 	var btn_row := HBoxContainer.new(); btn_row.add_theme_constant_override("separation", 10); side.add_child(btn_row)
-	_travel_btn = Button.new(); _travel_btn.text = "VIAGEM RÁPIDA"; _travel_btn.custom_minimum_size = Vector2(180.0, 38.0); _travel_btn.pressed.connect(try_fast_travel); btn_row.add_child(_travel_btn)
-	_close_btn = Button.new(); _close_btn.text = "FECHAR [M]"; _close_btn.custom_minimum_size = Vector2(120.0, 38.0); _close_btn.pressed.connect(close); btn_row.add_child(_close_btn)
+	_travel_btn = WidgetsRef.make_action_button("VIAGEM RÁPIDA", "cyan", Vector2(180.0, 40.0)); _travel_btn.pressed.connect(try_fast_travel); btn_row.add_child(_travel_btn)
+	_close_btn = WidgetsRef.make_action_button("FECHAR [M]", "secondary", Vector2(130.0, 40.0)); _close_btn.pressed.connect(close); btn_row.add_child(_close_btn)
 
 
 func _world_to_canvas(wx: float, wz: float, sz: Vector2) -> Vector2:
@@ -190,19 +203,24 @@ func _world_to_canvas(wx: float, wz: float, sz: Vector2) -> Vector2:
 
 func _draw_map_canvas() -> void:
 	if _canvas == null: return
-	var sz := _canvas.size; _canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.06, 0.08, 0.12, 1.0))
+	var sz := _canvas.size; _canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.06, 0.13, 1.0))
 	if _map_tex != null: _canvas.draw_texture_rect(_map_tex, Rect2(Vector2.ZERO, sz), false)
+	for g in range(1, 8):
+		var t := float(g) / 8.0
+		_canvas.draw_line(Vector2(sz.x * t, 0.0), Vector2(sz.x * t, sz.y), Color(0.0, 0.941, 1.0, 0.12), 1.0)
+		_canvas.draw_line(Vector2(0.0, sz.y * t), Vector2(sz.x, sz.y * t), Color(0.0, 0.941, 1.0, 0.12), 1.0)
 	for seg in _road_segs:
-		_canvas.draw_line(_world_to_canvas(float(seg["ax"]), float(seg["az"]), sz), _world_to_canvas(float(seg["bx"]), float(seg["bz"]), sz), Color(0.85, 0.72, 0.50, 0.45), 1.2)
+		_canvas.draw_line(_world_to_canvas(float(seg["ax"]), float(seg["az"]), sz), _world_to_canvas(float(seg["bx"]), float(seg["bz"]), sz), Color(0.0, 0.941, 1.0, 0.42), 1.3)
 	for p in _pois:
 		var pt := _world_to_canvas(float(p["x"]), float(p["z"]), sz); var disc := bool(p.get("discovered", false))
-		if disc: _canvas.draw_circle(pt, 4.5, CompassRef.color_for_poi_type(str(p.get("type", "")), true))
-		else: _canvas.draw_arc(pt, 4.0, 0.0, TAU, 12, Color(0.75, 0.78, 0.84, 0.65), 1.2)
+		if disc: _canvas.draw_circle(pt, 4.8, CompassRef.color_for_poi_type(str(p.get("type", "")), true))
+		else: _canvas.draw_arc(pt, 4.0, 0.0, TAU, 12, Color(0.65, 0.78, 0.90, 0.65), 1.3)
 		if not _selected_poi.is_empty() and str(_selected_poi.get("id", "")) == str(p.get("id", "")):
-			_canvas.draw_arc(pt, 8.0, 0.0, TAU, 16, Color(1.0, 0.95, 0.40, 1.0), 2.0)
+			_canvas.draw_arc(pt, 9.0, 0.0, TAU, 16, ThemeRef.CYAN, 2.2)
 	var pl_pt := _world_to_canvas(_player_pos.x, _player_pos.z, sz)
 	var fwd := Vector2(-sin(_player_yaw), -cos(_player_yaw)); var right := Vector2(cos(_player_yaw), -sin(_player_yaw))
-	_canvas.draw_colored_polygon(PackedVector2Array([pl_pt + fwd * 8.0, pl_pt - fwd * 5.0 + right * 5.0, pl_pt - fwd * 5.0 - right * 5.0]), Color(0.25, 1.0, 0.55, 1.0))
+	_canvas.draw_arc(pl_pt, 12.0, 0.0, TAU, 24, Color(0.0, 0.941, 1.0, 0.55), 1.5)
+	_canvas.draw_colored_polygon(PackedVector2Array([pl_pt + fwd * 8.0, pl_pt - fwd * 5.0 + right * 5.0, pl_pt - fwd * 5.0 - right * 5.0]), ThemeRef.CYAN)
 
 
 func _on_canvas_input(event: InputEvent) -> void:

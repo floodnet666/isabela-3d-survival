@@ -1,13 +1,14 @@
 class_name HUDBossBar
 extends Control
-## Fixed top HUD boss health bar with cached StyleBoxFlat themes for normal and Enrage phases.
+## Fixed top Dot-Z HUD boss health bar with skewed segmented shader fill and Amber -> Crimson Enrage state.
 
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
+const WidgetsRef := preload("res://scripts/game/dotz_ui_widgets.gd")
+
+var _frame: PanelContainer
 var _title_lbl: Label
 var _hp_bar: ProgressBar
 var _hp_lbl: Label
-var _fill_normal: StyleBoxFlat
-var _fill_enraged: StyleBoxFlat
-var _bg_style: StyleBoxFlat
 var _boss_name: String = ""
 var _wave: int = 5
 var _built: bool = false
@@ -28,8 +29,10 @@ func bind_boss(boss: Node, wave: int, display_name: String) -> void:
 	_wave = wave
 	_boss_name = display_name.to_upper()
 	_title_lbl.text = "BOSS ORBITAL: %s — ONDA %d" % [_boss_name, _wave]
-	_hp_bar.add_theme_stylebox_override("fill", _fill_normal)
-	_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42))
+	ThemeRef.style_label(_title_lbl, 13, ThemeRef.AMBER.lightened(0.25), true, 3)
+	WidgetsRef.set_bar_color(_hp_bar, ThemeRef.AMBER)
+	if _frame != null:
+		_frame.add_theme_stylebox_override("panel", ThemeRef.panel_style(Color(ThemeRef.AMBER.r, ThemeRef.AMBER.g, ThemeRef.AMBER.b, 0.85), Color(0.04, 0.06, 0.14, 0.84), 1, 8))
 	visible = true
 	if boss != null:
 		if "max_hp" in boss and "current_hp" in boss:
@@ -52,8 +55,10 @@ func on_hp_updated(cur: float, mx: float) -> void:
 func on_enraged() -> void:
 	_ensure_ui()
 	_title_lbl.text = "BOSS ORBITAL [ENRAGE]: %s — ONDA %d" % [_boss_name, _wave]
-	_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.32, 0.25))
-	_hp_bar.add_theme_stylebox_override("fill", _fill_enraged)
+	ThemeRef.style_label(_title_lbl, 13, ThemeRef.CRIMSON.lightened(0.20), true, 3)
+	WidgetsRef.set_bar_color(_hp_bar, ThemeRef.CRIMSON)
+	if _frame != null:
+		_frame.add_theme_stylebox_override("panel", ThemeRef.panel_style(Color(ThemeRef.CRIMSON.r, ThemeRef.CRIMSON.g, ThemeRef.CRIMSON.b, 0.90), Color(0.09, 0.04, 0.10, 0.88), 2, 8))
 
 
 func on_boss_died() -> void:
@@ -73,48 +78,32 @@ func _ensure_ui() -> void:
 		return
 	_built = true
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
-	offset_left = -260.0
-	offset_right = 260.0
-	offset_top = 86.0
-	offset_bottom = 136.0
+	offset_left = -275.0
+	offset_right = 275.0
+	offset_top = 84.0
+	offset_bottom = 142.0
 
-	_bg_style = StyleBoxFlat.new()
-	_bg_style.bg_color = Color(0.06, 0.06, 0.09, 0.85)
-	_bg_style.border_color = Color(0.95, 0.72, 0.25, 0.85)
-	_bg_style.set_border_width_all(1)
-	_bg_style.set_corner_radius_all(4)
-
-	_fill_normal = StyleBoxFlat.new()
-	_fill_normal.bg_color = Color(0.92, 0.62, 0.16, 0.95)
-	_fill_normal.set_corner_radius_all(3)
-
-	_fill_enraged = StyleBoxFlat.new()
-	_fill_enraged.bg_color = Color(0.92, 0.16, 0.22, 0.98)
-	_fill_enraged.set_corner_radius_all(3)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_frame.add_theme_stylebox_override("panel", ThemeRef.panel_style(Color(ThemeRef.AMBER.r, ThemeRef.AMBER.g, ThemeRef.AMBER.b, 0.85), Color(0.04, 0.06, 0.14, 0.84), 1, 8))
+	add_child(_frame)
 
 	var vbox := VBoxContainer.new()
-	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vbox.add_theme_constant_override("separation", 3)
-	add_child(vbox)
+	vbox.add_theme_constant_override("separation", 4)
+	_frame.add_child(vbox)
 
 	var row := HBoxContainer.new()
 	vbox.add_child(row)
 	_title_lbl = Label.new()
 	_title_lbl.text = "BOSS ORBITAL"
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title_lbl.add_theme_font_size_override("font_size", 14)
-	_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42))
+	ThemeRef.style_label(_title_lbl, 13, ThemeRef.AMBER.lightened(0.25), true, 3)
 	row.add_child(_title_lbl)
 
 	_hp_lbl = Label.new()
 	_hp_lbl.text = "950 / 950 HP"
-	_hp_lbl.add_theme_font_size_override("font_size", 13)
-	_hp_lbl.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
+	ThemeRef.style_label(_hp_lbl, 12, ThemeRef.TEXT_MAIN, false, 2)
 	row.add_child(_hp_lbl)
 
-	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(520.0, 14.0)
-	_hp_bar.show_percentage = false
-	_hp_bar.add_theme_stylebox_override("background", _bg_style)
-	_hp_bar.add_theme_stylebox_override("fill", _fill_normal)
+	_hp_bar = WidgetsRef.make_segmented_bar(Vector2(520.0, 14.0), 950.0, ThemeRef.AMBER, 24)
 	vbox.add_child(_hp_bar)

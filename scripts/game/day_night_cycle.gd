@@ -1,6 +1,8 @@
 class_name DayNightCycle
 extends Node
-## Drives a 24h day/night sky and directional light cycle (1 real minute = 2 in-game hours) with per-biome photorealistic atmosphere profiles.
+## Drives a 24h day/night sky and directional light cycle (1 real minute = 2 in-game hours) with Dot-Z clock pill.
+
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
 
 const HOURS_PER_REAL_SEC: float = 2.0 / 60.0
 
@@ -108,18 +110,18 @@ func _build_clock_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
+	var pill := PanelContainer.new()
+	pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	pill.offset_left = -232.0; pill.offset_right = -18.0
+	pill.offset_top = 248.0; pill.offset_bottom = 274.0
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.add_theme_stylebox_override("panel", ThemeRef.badge_style(ThemeRef.SLATE))
+	layer.add_child(pill)
+
 	_clock_lbl = Label.new()
-	_clock_lbl.anchor_left = 0.5
-	_clock_lbl.anchor_right = 0.5
-	_clock_lbl.offset_left = -90.0
-	_clock_lbl.offset_right = 90.0
-	_clock_lbl.offset_top = 10.0
 	_clock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_clock_lbl.add_theme_font_size_override("font_size", 15)
-	_clock_lbl.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0, 0.90))
-	_clock_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.90))
-	_clock_lbl.add_theme_constant_override("outline_size", 4)
-	layer.add_child(_clock_lbl)
+	ThemeRef.style_label(_clock_lbl, 12, ThemeRef.TEXT_MAIN, true, 2)
+	pill.add_child(_clock_lbl)
 	_refresh_clock()
 
 
@@ -170,7 +172,6 @@ func _sync_water_sun_direction() -> void:
 
 
 static func _sample_atmosphere(h: float) -> Dictionary:
-	# Keyframes: [hour, sky_top, sky_hor, ground_bot, light_col, light_energy, ambient, sun_pitch]
 	var keys := [
 		[0.0,  Color(0.02, 0.03, 0.08), Color(0.05, 0.08, 0.18), Color(0.01, 0.02, 0.05), Color(0.45, 0.60, 0.95), 0.24, 0.28, -42.0],
 		[5.5,  Color(0.12, 0.14, 0.28), Color(0.85, 0.45, 0.30), Color(0.08, 0.06, 0.10), Color(1.00, 0.65, 0.42), 0.65, 0.48, -12.0],
@@ -184,20 +185,15 @@ static func _sample_atmosphere(h: float) -> Dictionary:
 	var b: Array = keys[keys.size() - 1]
 	for i in range(keys.size() - 1):
 		if h >= float(keys[i][0]) and h <= float(keys[i + 1][0]):
-			a = keys[i]
-			b = keys[i + 1]
-			break
+			a = keys[i]; b = keys[i + 1]; break
 	var span := maxf(0.001, float(b[0]) - float(a[0]))
 	var t := clampf((h - float(a[0])) / span, 0.0, 1.0)
 	var sky_hor: Color = (a[2] as Color).lerp(b[2] as Color, t)
 	return {
-		"sky_top": (a[1] as Color).lerp(b[1] as Color, t),
-		"sky_hor": sky_hor,
+		"sky_top": (a[1] as Color).lerp(b[1] as Color, t), "sky_hor": sky_hor,
 		"ground_bot": (a[3] as Color).lerp(b[3] as Color, t),
 		"fog_col": sky_hor.lerp(Color(0.05, 0.08, 0.15), 0.25),
 		"light_col": (a[4] as Color).lerp(b[4] as Color, t),
-		"light_energy": lerpf(float(a[5]), float(b[5]), t),
-		"ambient": lerpf(float(a[6]), float(b[6]), t),
-		"sun_pitch": lerpf(float(a[7]), float(b[7]), t),
-		"sun_yaw": lerpf(-45.0, 135.0, h / 24.0),
+		"light_energy": lerpf(float(a[5]), float(b[5]), t), "ambient": lerpf(float(a[6]), float(b[6]), t),
+		"sun_pitch": lerpf(float(a[7]), float(b[7]), t), "sun_yaw": lerpf(-45.0, 135.0, h / 24.0),
 	}

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Projeto Isabela 3D — Combat &amp; Exploration HUD</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Public+Sans:wght@500;700&amp;family=Sora:wght@400;600;700&amp;family=Space+Grotesk:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#dfe0ff",
+            "on-primary-fixed": "#002022",
+            "on-background": "#dfe0ff",
+            "surface-dim": "#0e112a",
+            "tertiary-fixed": "#ffdcc4",
+            "inverse-surface": "#dfe0ff",
+            "primary-container": "#00f0ff",
+            "tertiary-fixed-dim": "#ffb77f",
+            "surface-variant": "#30334d",
+            "on-error": "#690005",
+            "outline-variant": "#3b494b",
+            "surface": "#0e112a",
+            "tertiary-container": "#ffd0ae",
+            "on-primary-container": "#006970",
+            "tertiary": "#fff3ed",
+            "on-tertiary-container": "#924c00",
+            "secondary-container": "#ff506c",
+            "outline": "#849495",
+            "surface-container-high": "#252842",
+            "error": "#ffb4ab",
+            "surface-container-lowest": "#090c25",
+            "on-secondary-container": "#5b0017",
+            "background": "#0e112a",
+            "on-primary-fixed-variant": "#004f54",
+            "primary-fixed-dim": "#00dbe9",
+            "inverse-primary": "#006970",
+            "on-tertiary-fixed": "#2f1500",
+            "on-tertiary-fixed-variant": "#6f3900",
+            "surface-tint": "#00dbe9",
+            "inverse-on-surface": "#2b2e49",
+            "surface-container-low": "#161933",
+            "secondary": "#ffb2b7",
+            "secondary-fixed": "#ffdadb",
+            "primary": "#dbfcff",
+            "on-error-container": "#ffdad6",
+            "primary-fixed": "#7df4ff",
+            "error-container": "#93000a",
+            "surface-container-highest": "#30334d",
+            "on-secondary-fixed": "#40000e",
+            "surface-bright": "#343752",
+            "on-primary": "#00363a",
+            "on-secondary-fixed-variant": "#91002b",
+            "on-tertiary": "#4e2600",
+            "on-secondary": "#67001c",
+            "secondary-fixed-dim": "#ffb2b7",
+            "on-surface-variant": "#b9cacb",
+            "surface-container": "#1b1e37"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Sora"
+            ],
+            "label": [
+              "Public Sans"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .skew-hud {
+      transform: skewX(-16deg);
+    }
+    .unskew-hud {
+      transform: skewX(16deg);
+    }
+    .scanlines {
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(0, 240, 255, 0.03) 0px,
+        rgba(0, 240, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+    .segment-mask {
+      -webkit-mask-image: repeating-linear-gradient(
+        90deg,
+        #000 0px,
+        #000 10px,
+        transparent 10px,
+        transparent 13px
+      );
+      mask-image: repeating-linear-gradient(
+        90deg,
+        #000 0px,
+        #000 10px,
+        transparent 10px,
+        transparent 13px
+      );
+    }
+    @keyframes radarSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      animation: radarSweep 4s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body overflow-hidden select-none w-screen h-screen relative">
+<!-- 3D Tactical Desert / Sci-Fi Scene Backdrop -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-85" data-alt="A vast, atmospheric midnight navy sci-fi desert canyon at twilight with towering distant orbital megastructures and monoliths on the horizon. Subtle ambient neon magenta and electric cyan lighting reflects off dark basalt rock formations and dusty terrain. The mood is tense, tactical, and cinematic, rendered in a sleek futuristic 3D game engine aesthetic with clean depth and no distracting clutter." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfmtyda9CUl_bYxtmJH0FvmxeLVuBwvHAmEC5A9Nwyo4RzKf20bv_Ewdk0ayKCs1QUvko-Dv842W2DVFJJT_U_FF9WGcI3dFjX8ot8UIjfC2j2rpCjwHsG7iYt-KuCZwJfkol5nRLQ9titbm_WfYjkPfrG02fGNvLaJuNq-0r4UuHsFhpQIaLgf0bOOOPAyDSACWRrWCFl9v5Pbm8YEDkn1e-JXTdumFesF0p2jrQ-4XOi-p2NlocdpJWNHgbRW6A"/>
+<div class="absolute inset-0 bg-gradient-to-b from-surface-container-lowest/75 via-transparent to-surface-container-lowest/85"></div>
+<div class="absolute inset-0 scanlines pointer-events-none"></div>
+</div>
+<!-- HUD Overlay Container -->
+<main class="relative z-10 w-full h-full p-5 md:p-7 flex flex-col justify-between pointer-events-none">
+<!-- TOP ROW: Vitals Dock (Left) | Tactical Header (Center) | Radar & Telemetry (Right) -->
+<div class="flex justify-between items-start w-full gap-4">
+<!-- 1. TOP-LEFT VITALS DOCK -->
+<section class="flex flex-col gap-2.5 w-80 pointer-events-auto">
+<!-- HP Row with Circular Emblem Node -->
+<div class="flex items-center gap-3">
+<div class="relative w-12 h-12 rounded-full bg-surface-container-lowest/90 border-2 border-secondary-container flex items-center justify-center shadow-lg shadow-secondary-container/30 shrink-0">
+<div class="absolute inset-1 rounded-full border border-secondary-container/40"></div>
+<span class="material-symbols-outlined text-secondary-container text-xl" data-icon="favorite" data-weight="fill" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<div class="flex-1 flex flex-col gap-1.5">
+<!-- HP Bar -->
+<div class="relative h-6 bg-surface-container-lowest/80 border border-secondary-container/60 skew-hud overflow-hidden shadow-md shadow-secondary-container/20">
+<div class="absolute inset-y-0 left-0 w-full bg-secondary-container segment-mask"></div>
+<div class="relative z-10 h-full flex items-center justify-between px-3 unskew-hud">
+<span class="font-headline font-bold text-xs tracking-widest text-primary">HP</span>
+<span class="font-mono-tabular font-bold text-xs text-primary">120 / 120</span>
+</div>
+</div>
+<!-- ESCUDO Bar -->
+<div class="relative h-4 bg-surface-container-lowest/80 border border-primary-container/60 skew-hud overflow-hidden shadow-md shadow-primary-container/20">
+<div class="absolute inset-y-0 left-0 w-3/4 bg-primary-container segment-mask"></div>
+<div class="relative z-10 h-full flex items-center justify-between px-3 unskew-hud">
+<span class="font-headline font-bold text-[10px] tracking-widest text-on-primary-fixed">ESCUDO</span>
+<span class="font-mono-tabular font-bold text-[10px] text-on-primary-fixed">36</span>
+</div>
+</div>
+<!-- DASH Bar -->
+<div class="relative h-3.5 w-4/5 bg-surface-container-lowest/80 border border-primary-container/50 skew-hud overflow-hidden">
+<div class="absolute inset-y-0 left-0 w-full bg-primary-fixed-dim segment-mask"></div>
+<div class="relative z-10 h-full flex items-center justify-between px-2.5 unskew-hud">
+<span class="font-headline font-bold text-[9px] tracking-wider text-on-primary-fixed">DASH [Q]</span>
+<span class="font-mono-tabular font-bold text-[9px] text-on-primary-fixed">1/1</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Translucent Dark-Glass Notification Strips -->
+<div class="flex flex-col gap-1.5 pl-14 mt-1">
+<div class="bg-surface-container-lowest/75 backdrop-blur-md border-l-2 border-primary-container px-3 py-1.5 flex items-center gap-2 shadow-md shadow-primary-container/10">
+<span class="material-symbols-outlined text-primary-container text-sm" data-icon="bolt">bolt</span>
+<span class="font-headline text-xs font-semibold tracking-wide text-primary">+120 XP • Drone Eliminado</span>
+</div>
+<div class="bg-surface-container-lowest/75 backdrop-blur-md border-l-2 border-primary-fixed-dim px-3 py-1.5 flex items-center gap-2 shadow-md shadow-primary-container/10">
+<span class="material-symbols-outlined text-primary-fixed-dim text-sm" data-icon="inventory_2">inventory_2</span>
+<span class="font-headline text-xs font-semibold tracking-wide text-on-surface-variant">Munição Recarregada</span>
+</div>
+</div>
+</section>
+<!-- 2. TOP-CENTER TACTICAL HEADER -->
+<section class="flex flex-col items-center gap-1.5 w-full max-w-xl">
+<!-- Compass Strip -->
+<div class="relative w-full max-w-md flex flex-col items-center">
+<div class="w-3 h-2 bg-primary-container mb-0.5 shadow-sm shadow-primary-container" style="clip-path: polygon(50% 100%, 0 0, 100% 0);"></div>
+<div class="w-full bg-surface-container-lowest/60 backdrop-blur-sm border-y border-on-surface/20 px-4 py-1 flex justify-between items-center font-mono-tabular text-[11px] tracking-widest text-on-surface-variant">
+<span>NW</span>
+<span class="text-on-surface/40">|</span>
+<span class="text-primary font-bold">N</span>
+<span class="text-on-surface/40">|</span>
+<span>NE</span>
+<span class="text-on-surface/40">|</span>
+<span>E</span>
+<span class="text-on-surface/40">|</span>
+<span>SE</span>
+</div>
+</div>
+<!-- Telemetry Bar -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-md border border-primary-container/40 skew-hud px-6 py-1 shadow-lg shadow-primary-container/10">
+<div class="unskew-hud flex items-center gap-4 font-headline text-xs font-bold tracking-widest text-primary">
+<span>ONDA 5 • RESTAM: <span class="text-primary-container font-mono-tabular">12</span></span>
+<span class="text-primary-container/50">|</span>
+<span>ABATES: <span class="text-primary-container font-mono-tabular">24</span> • PONTOS: <span class="text-primary-container font-mono-tabular">4850</span></span>
+</div>
+</div>
+<!-- Slim XP Bar -->
+<div class="w-80 relative h-3.5 bg-surface-container-lowest/80 border border-primary-container/40 skew-hud overflow-hidden">
+<div class="absolute inset-y-0 left-0 w-[64%] bg-primary-container segment-mask"></div>
+<div class="relative z-10 h-full flex items-center justify-center unskew-hud">
+<span class="font-mono-tabular font-bold text-[9px] tracking-widest text-primary drop-shadow">NÍVEL 3 • 140 / 220 XP</span>
+</div>
+</div>
+<!-- Winged Boss HP Bar -->
+<div class="w-full max-w-lg mt-1 flex flex-col items-center gap-1">
+<div class="flex items-center gap-2 font-headline text-[11px] font-bold tracking-widest text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-sm text-secondary-container" data-icon="skull">skull</span>
+<span>BOSS ORBITAL: VALKYRIE SKULL — ONDA 10</span>
+</div>
+<div class="w-full relative h-4 bg-surface-container-lowest/85 border border-tertiary-fixed-dim/70 skew-hud overflow-hidden shadow-lg shadow-secondary-container/20">
+<div class="absolute inset-y-0 left-0 w-[82%] bg-gradient-to-r from-tertiary-fixed-dim to-secondary-container segment-mask"></div>
+</div>
+</div>
+</section>
+<!-- 3. TOP-RIGHT CORNER: RADAR & CAMERA/TIME BADGES -->
+<section class="flex flex-col items-end gap-2.5 w-52 pointer-events-auto">
+<!-- Circular Dot-Z Tactical Radar -->
+<div class="relative w-36 h-36 rounded-full bg-surface-container-lowest/85 backdrop-blur-md border-2 border-primary-container/80 shadow-lg shadow-primary-container/25 flex items-center justify-center overflow-hidden">
+<!-- Concentric Rings -->
+<div class="absolute w-24 h-24 rounded-full border border-primary-container/30"></div>
+<div class="absolute w-12 h-12 rounded-full border border-primary-container/20"></div>
+<!-- Crosshairs -->
+<div class="absolute inset-x-0 h-px bg-primary-container/20"></div>
+<div class="absolute inset-y-0 w-px bg-primary-container/20"></div>
+<!-- Directional Cyan FOV Cone -->
+<div class="absolute top-2 w-20 h-16 bg-gradient-to-b from-primary-container/30 to-transparent" style="clip-path: polygon(50% 100%, 0 0, 100% 0);"></div>
+<!-- Radar Sweep -->
+<div class="absolute inset-0 radar-sweep pointer-events-none">
+<div class="w-1/2 h-px bg-gradient-to-r from-transparent to-primary-container/70 absolute top-1/2 right-1/2 origin-right"></div>
+</div>
+<!-- Player Center Chevron -->
+<div class="relative z-10 w-2.5 h-3 bg-primary-container shadow-sm shadow-primary-container" style="clip-path: polygon(50% 0%, 0% 100%, 50% 75%, 100% 100%);"></div>
+<!-- Enemy Blips (Red) -->
+<div class="absolute top-7 left-9 w-2 h-2 rounded-full bg-secondary-container shadow-sm shadow-secondary-container"></div>
+<div class="absolute bottom-8 right-7 w-2 h-2 rounded-full bg-secondary-container shadow-sm shadow-secondary-container"></div>
+<!-- Boss Blip (Amber) -->
+<div class="absolute top-6 right-10 w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim shadow-sm shadow-tertiary-fixed-dim animate-pulse"></div>
+<!-- Pod Blip (Cyan) -->
+<div class="absolute bottom-6 left-10 w-2 h-2 rounded-sm bg-primary-container shadow-sm shadow-primary-container"></div>
+</div>
+<!-- Camera & Time Pills -->
+<div class="flex flex-col items-end gap-1.5">
+<button class="bg-surface-container-lowest/80 hover:bg-primary-container/20 backdrop-blur-md border border-primary-container/60 px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all active:scale-95" id="camera-toggle">
+<span class="material-symbols-outlined text-primary-container text-sm" data-icon="videocam">videocam</span>
+<span class="font-headline text-[11px] font-bold tracking-wider text-primary" id="camera-label">[V] Visão: 3ª Pessoa</span>
+</button>
+<div class="bg-surface-container-lowest/80 backdrop-blur-md border border-outline-variant/60 px-3 py-1 rounded-lg flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-sm" data-icon="wb_sunny">wb_sunny</span>
+<span class="font-mono-tabular text-[11px] font-bold tracking-wider text-on-surface">14:30 • DIA</span>
+</div>
+</div>
+</section>
+</div>
+<!-- 4. CENTER: 4-TICK DYNAMIC TACTICAL CROSSHAIR RETICLE -->
+<div class="fixed inset-0 flex items-center justify-center pointer-events-none z-20">
+<div class="relative w-10 h-10 flex items-center justify-center">
+<!-- Top Tick -->
+<div class="absolute top-0 w-0.5 h-2.5 bg-primary-container shadow-sm shadow-primary-container"></div>
+<!-- Bottom Tick -->
+<div class="absolute bottom-0 w-0.5 h-2.5 bg-primary-container shadow-sm shadow-primary-container"></div>
+<!-- Left Tick -->
+<div class="absolute left-0 h-0.5 w-2.5 bg-primary-container shadow-sm shadow-primary-container"></div>
+<!-- Right Tick -->
+<div class="absolute right-0 h-0.5 w-2.5 bg-primary-container shadow-sm shadow-primary-container"></div>
+<!-- Center Dot -->
+<div class="w-1 h-1 rounded-full bg-primary-container"></div>
+</div>
+</div>
+<!-- 5. BOTTOM-CENTER: CURVED WINGED WEAPON DOCK -->
+<footer class="w-full flex flex-col items-center gap-2.5 pb-1 pointer-events-auto">
+<!-- Glowing Reload / Status Pill -->
+<div class="bg-surface-container-lowest/85 backdrop-blur-md border border-primary-container/60 px-4 py-1 rounded-full flex items-center gap-2 shadow-md shadow-primary-container/20">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-headline text-[11px] font-bold tracking-widest text-primary" id="weapon-status">ARMA PRONTA • [R] RECARREGAR</span>
+</div>
+<!-- 7 Horizontal Weapon Slots -->
+<div class="flex items-end gap-2 bg-surface-container-lowest/75 backdrop-blur-md border-t border-primary-container/40 px-4 py-2.5 rounded-t-xl shadow-2xl shadow-primary-container/15" id="weapon-dock">
+<button class="weapon-slot active-slot relative flex flex-col items-start justify-between w-28 h-16 px-3 py-2 bg-primary-container/20 border-2 border-primary-container rounded-lg shadow-lg shadow-primary-container/25 transition-all" data-ammo="24 / 120" data-slot="1">
+<div class="flex items-center justify-between w-full">
+<span class="font-headline text-xs font-bold text-primary">[1] Pistola</span>
+<span class="material-symbols-outlined text-primary-container text-sm" data-icon="my_location">my_location</span>
+</div>
+<span class="font-mono-tabular text-xs font-bold text-primary-container">24 / 120</span>
+</button>
+<button class="weapon-slot relative flex flex-col items-start justify-between w-24 h-14 px-2.5 py-2 bg-surface-container-low/80 border border-outline-variant/60 hover:border-primary-container/60 rounded-lg transition-all" data-ammo="8 / 32" data-slot="2">
+<span class="font-headline text-[11px] font-semibold text-on-surface-variant">[2] Sniper</span>
+<span class="font-mono-tabular text-[11px] text-on-surface-variant/80">8 / 32</span>
+</button>
+<button class="weapon-slot relative flex flex-col items-start justify-between w-24 h-14 px-2.5 py-2 bg-surface-container-low/80 border border-outline-variant/60 hover:border-primary-container/60 rounded-lg transition-all" data-ammo="6 / 24" data-slot="3">
+<span class="font-headline text-[11px] font-semibold text-on-surface-variant">[3] Escopeta</span>
+<span class="font-mono-tabular text-[11px] text-on-surface-variant/80">6 / 24</span>
+</button>
+<button class="weapon-slot relative flex flex-col items-start justify-between w-24 h-14 px-2.5 py-2 bg-surface-container-low/80 border border-outline-variant/60 hover:border-primary-container/60 rounded-lg transition-all" data-ammo="4 / 12" data-slot="4">
+<span class="font-headline text-[11px] font-semibold text-on-surface-variant">[4] Foguetes</span>
+<span class="font-mono-tabular text-[11px] text-on-surface-variant/80">4 / 12</span>
+</button>
+<button class="weapon-slot relative flex flex-col items-start justify-between w-24 h-14 px-2.5 py-2 bg-surface-container-low/80 border border-outline-variant/60 hover:border-primary-container/60 rounded-lg transition-all" data-ammo="∞" data-slot="5">
+<span class="font-headline text-[11px] font-semibold text-on-surface-variant">[5] Katana</span>
+<span class="font-mono-tabular text-[11px] text-on-surface-variant/80">∞</span>
+</button>
+<button class="weapon-slot relative flex flex-col items-start justify-between w-24 h-14 px-2.5 py-2 bg-surface-container-low/80 border border-outline-variant/60 hover:border-primary-container/60 rounded-lg transition-all" data-ammo="100%" data-slot="6">
+<span class="font-headline text-[11px] font-semibold text-on-surface-variant">[6] Laser</span>
+<span class="font-mono-tabular text-[11px] text-on-surface-variant/80">100%</span>
+</button>
+<button class="weapon-slot relative flex flex-col items-start justify-between w-24 h-14 px-2.5 py-2 bg-surface-container-low/80 border border-outline-variant/60 hover:border-primary-container/60 rounded-lg transition-all" data-ammo="45 / 180" data-slot="7">
+<span class="font-headline text-[11px] font-semibold text-on-surface-variant">[7] SMG</span>
+<span class="font-mono-tabular text-[11px] text-on-surface-variant/80">45 / 180</span>
+</button>
+</div>
+</footer>
+</main>
+<script>
+    const slots = document.querySelectorAll('.weapon-slot');
+    function selectSlot(slotNumber) {
+      slots.forEach(btn => {
+        const isTarget = btn.dataset.slot === String(slotNumber);
+        if (isTarget) {
+          btn.className = 'weapon-slot active-slot relative flex flex-col items-start justify-between w-28 h-16 px-3 py-2 bg-primary-container/20 border-2 border-primary-container rounded-lg shadow-lg shadow-primary-container/25 transition-all';
+          btn.querySelector('span:first-child').className = 'font-headline text-xs font-bold text-primary';
+          btn.querySelector('span:last-child').className = 'font-mono-tabular text-xs font-bold text-primary-container';
+        } else {
+          btn.className = 'weapon-slot relative flex flex-col items-start justify-between w-24 h-14 px-2.5 py-2 bg-surface-container-low/80 border border-outline-variant/60 hover:border-primary-container/60 rounded-lg transition-all';
+          btn.querySelector('span:first-child').className = 'font-headline text-[11px] font-semibold text-on-surface-variant';
+          btn.querySelector('span:last-child').className = 'font-mono-tabular text-[11px] text-on-surface-variant/80';
+        }
+      });
+    }
+
+    slots.forEach(btn => {
+      btn.addEventListener('click', () => selectSlot(btn.dataset.slot));
+    });
+
+    const camBtn = document.getElementById('camera-toggle');
+    const camLabel = document.getElementById('camera-label');
+    let isThirdPerson = true;
+    camBtn.addEventListener('click', () => {
+      isThirdPerson = !isThirdPerson;
+      camLabel.textContent = isThirdPerson ? '[V] Visão: 3ª Pessoa' : '[V] Visão: 1ª Pessoa';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key >= '1' && e.key <= '7') selectSlot(e.key);
+      if (e.key.toLowerCase() === 'v') camBtn.click();
+    });
+  </script>
+</body></html>

@@ -1,10 +1,13 @@
 class_name ExploreLaunchModalUI
 extends ColorRect
-## Main Menu launch modal for Explore Mode: Continue Save card + New World Seed & 4 World Profiles selector.
+## Dot-Z Main Menu launch modal for Explore Mode: Continue Save card + New World Seed & 4 World Profiles selector.
 
 const SaveMgrRef := preload("res://scripts/game/explore_save_manager.gd")
 const ProfileRef := preload("res://scripts/game/explore_world_profile.gd")
 const SessionRef := preload("res://scripts/game/explore_session_state.gd")
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
+const WidgetsRef := preload("res://scripts/game/dotz_ui_widgets.gd")
+const BackdropRef := preload("res://scripts/game/dotz_ui_backdrop.gd")
 
 const EXPLORE_SCENE_PATH := "res://scenes/game/explore_world.tscn"
 
@@ -40,8 +43,8 @@ func ensure_built() -> void:
 	if _built:
 		return
 	_built = true
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	color = Color(0.02, 0.02, 0.04, 0.84)
+	BackdropRef.apply_modal_backdrop(self)
+	ThemeRef.apply_theme(self)
 	_build_styles()
 
 	var center := CenterContainer.new()
@@ -49,89 +52,108 @@ func ensure_built() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(720.0, 490.0)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.06, 0.06, 0.10, 0.96); bg.border_color = Color(0.95, 0.68, 0.28, 0.92)
-	bg.set_border_width_all(2); bg.set_corner_radius_all(10)
-	panel.add_theme_stylebox_override("panel", bg)
+	panel.custom_minimum_size = Vector2(760.0, 520.0)
+	WidgetsRef.attach_panel_fx(panel, ThemeRef.CYAN, 0.0, 0.22)
 	center.add_child(panel)
 
 	var m := MarginContainer.new()
 	for s in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		m.add_theme_constant_override(s, 22)
+		m.add_theme_constant_override(s, 24)
 	panel.add_child(m)
 
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); m.add_child(v)
-	var title := Label.new(); title.text = "MODO EXPLORAÇÃO  •  CONFIGURAÇÃO DE MUNDO"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 22); title.add_theme_color_override("font_color", Color(0.98, 0.82, 0.44))
-	v.add_child(title)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	m.add_child(v)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 12)
+	v.add_child(hdr)
+	hdr.add_child(WidgetsRef.make_back_button(close))
+	var title := Label.new()
+	title.text = "MODO EXPLORAÇÃO  •  CONFIGURAÇÃO DE MUNDO"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ThemeRef.style_label(title, 20, ThemeRef.TEXT_MAIN, true, 3)
+	hdr.add_child(title)
+	hdr.add_child(WidgetsRef.make_stat_counter("SETOR", "4096m", ThemeRef.CYAN))
 
 	_build_continue_card(v)
 	_build_new_world_card(v)
 
-	var footer := HBoxContainer.new(); footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer.add_theme_constant_override("separation", 16); v.add_child(footer)
-	_start_btn = _make_btn("INICIAR NOVO MUNDO", true); _start_btn.custom_minimum_size = Vector2(240.0, 42.0)
-	_start_btn.pressed.connect(_on_start_new_pressed); footer.add_child(_start_btn)
-	_close_btn = _make_btn("VOLTAR [ESC]", false); _close_btn.custom_minimum_size = Vector2(180.0, 42.0)
-	_close_btn.pressed.connect(close); footer.add_child(_close_btn)
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_theme_constant_override("separation", 16)
+	v.add_child(footer)
+	_start_btn = WidgetsRef.make_action_button("INICIAR NOVO MUNDO", "cyan", Vector2(240.0, 42.0))
+	_start_btn.pressed.connect(_on_start_new_pressed)
+	footer.add_child(_start_btn)
+	_close_btn = WidgetsRef.make_action_button("VOLTAR [ESC]", "secondary", Vector2(180.0, 42.0))
+	_close_btn.pressed.connect(close)
+	footer.add_child(_close_btn)
 	select_profile("balanced")
 
 
 func _build_continue_card(parent: VBoxContainer) -> void:
 	_continue_box = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.14, 0.18, 0.90); sb.border_color = Color(0.28, 0.86, 0.96, 0.85)
-	sb.set_border_width_all(2); sb.set_corner_radius_all(8); sb.set_content_margin_all(12)
-	_continue_box.add_theme_stylebox_override("panel", sb); parent.add_child(_continue_box)
+	WidgetsRef.attach_panel_fx(_continue_box, ThemeRef.CYAN, 6.0, 0.16)
+	parent.add_child(_continue_box)
 
-	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 14); _continue_box.add_child(row)
+	var cm := MarginContainer.new()
+	for s in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		cm.add_theme_constant_override(s, 14)
+	_continue_box.add_child(cm)
+
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 14); cm.add_child(row)
 	var info_col := VBoxContainer.new(); info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(info_col)
 	var hdr := Label.new(); hdr.text = "CONTINUAR EXPLORAÇÃO SALVA"
-	hdr.add_theme_font_size_override("font_size", 15); hdr.add_theme_color_override("font_color", Color(0.40, 0.95, 1.0))
+	ThemeRef.style_label(hdr, 14, ThemeRef.CYAN, true, 2)
 	info_col.add_child(hdr)
-	_continue_info_lbl = Label.new(); _continue_info_lbl.add_theme_font_size_override("font_size", 13)
-	_continue_info_lbl.add_theme_color_override("font_color", Color(0.86, 0.92, 0.96)); info_col.add_child(_continue_info_lbl)
-	_continue_btn = _make_btn("CONTINUAR EXPLORAÇÃO", true); _continue_btn.custom_minimum_size = Vector2(220.0, 42.0)
+	_continue_info_lbl = Label.new()
+	ThemeRef.style_label(_continue_info_lbl, 13, ThemeRef.TEXT_MAIN, false, 2)
+	info_col.add_child(_continue_info_lbl)
+	_continue_btn = WidgetsRef.make_action_button("CONTINUAR EXPLORAÇÃO", "cyan", Vector2(228.0, 42.0))
 	_continue_btn.pressed.connect(_on_continue_pressed); row.add_child(_continue_btn)
 
 
 func _build_new_world_card(parent: VBoxContainer) -> void:
 	var card := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.09, 0.08, 0.12, 0.88); sb.border_color = Color(0.55, 0.45, 0.34, 0.65)
-	sb.set_border_width_all(1); sb.set_corner_radius_all(8); sb.set_content_margin_all(14)
-	card.add_theme_stylebox_override("panel", sb); parent.add_child(card)
+	WidgetsRef.attach_panel_fx(card, ThemeRef.SLATE, 0.0, 0.12)
+	parent.add_child(card)
 
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); card.add_child(v)
+	var cm := MarginContainer.new()
+	for s in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		cm.add_theme_constant_override(s, 14)
+	card.add_child(cm)
+
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); cm.add_child(v)
 	var hdr := Label.new(); hdr.text = "GERAR NOVO MUNDO (4096 × 4096 m)"
-	hdr.add_theme_font_size_override("font_size", 15); hdr.add_theme_color_override("font_color", Color(0.95, 0.78, 0.42))
+	ThemeRef.style_label(hdr, 14, ThemeRef.AMBER.lightened(0.20), true, 2)
 	v.add_child(hdr)
 
 	var seed_row := HBoxContainer.new(); seed_row.add_theme_constant_override("separation", 10); v.add_child(seed_row)
-	var slbl := Label.new(); slbl.text = "SEED:"; slbl.custom_minimum_size = Vector2(64.0, 0.0); seed_row.add_child(slbl)
+	var slbl := Label.new(); slbl.text = "SEED:"; slbl.custom_minimum_size = Vector2(64.0, 0.0)
+	ThemeRef.style_label(slbl, 13, ThemeRef.TEXT_MUTED, true, 2); seed_row.add_child(slbl)
 	_seed_input = LineEdit.new(); _seed_input.text = "BR2049_SECTOR_07"
 	_seed_input.placeholder_text = "Digite uma seed ou gere aleatória..."
 	_seed_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL; seed_row.add_child(_seed_input)
-	_random_btn = _make_btn("SEED ALEATÓRIA", false); _random_btn.custom_minimum_size = Vector2(168.0, 36.0)
+	_random_btn = WidgetsRef.make_action_button("SEED ALEATÓRIA", "secondary", Vector2(174.0, 36.0))
 	_random_btn.pressed.connect(randomize_seed); seed_row.add_child(_random_btn)
 
 	var plbl := Label.new(); plbl.text = "PERFIL DE MUNDO:"
-	plbl.add_theme_font_size_override("font_size", 13); plbl.add_theme_color_override("font_color", Color(0.80, 0.84, 0.90))
+	ThemeRef.style_label(plbl, 12, ThemeRef.CYAN, true, 2)
 	v.add_child(plbl)
 
 	var grid := GridContainer.new(); grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10); grid.add_theme_constant_override("v_separation", 8); v.add_child(grid)
 	for pid in ProfileRef.get_profile_ids():
 		var cfg := ProfileRef.get_profile_cfg(pid)
-		var b := _make_btn(str(cfg.get("label", pid)), false)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.custom_minimum_size = Vector2(280.0, 38.0)
+		var b := WidgetsRef.make_action_button(str(cfg.get("label", pid)), "secondary", Vector2(280.0, 38.0))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void: select_profile(pid))
 		grid.add_child(b); _profile_btns[pid] = b
 
-	_profile_desc_lbl = Label.new(); _profile_desc_lbl.add_theme_font_size_override("font_size", 13)
-	_profile_desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.85, 0.94)); v.add_child(_profile_desc_lbl)
+	_profile_desc_lbl = Label.new()
+	ThemeRef.style_label(_profile_desc_lbl, 13, ThemeRef.TEXT_MUTED, false, 2)
+	v.add_child(_profile_desc_lbl)
 
 
 func open() -> void:
@@ -141,9 +163,7 @@ func open() -> void:
 		elif _start_btn != null: _start_btn.grab_focus()
 
 
-func close() -> void:
-	visible = false; closed.emit()
-
+func close() -> void: visible = false; closed.emit()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("pause"):
@@ -191,8 +211,7 @@ func _on_continue_pressed() -> void:
 	SessionRef.start_from_save(_cached_save)
 	continue_requested.emit(_cached_save)
 	if is_inside_tree():
-		get_tree().paused = false
-		get_tree().change_scene_to_file(EXPLORE_SCENE_PATH)
+		get_tree().paused = false; get_tree().change_scene_to_file(EXPLORE_SCENE_PATH)
 
 
 func _on_start_new_pressed() -> void:
@@ -201,24 +220,9 @@ func _on_start_new_pressed() -> void:
 	SessionRef.start_new_world(s, _selected_profile)
 	new_world_requested.emit(s, _selected_profile)
 	if is_inside_tree():
-		get_tree().paused = false
-		get_tree().change_scene_to_file(EXPLORE_SCENE_PATH)
+		get_tree().paused = false; get_tree().change_scene_to_file(EXPLORE_SCENE_PATH)
 
 
 func _build_styles() -> void:
-	_style_norm = StyleBoxFlat.new(); _style_norm.bg_color = Color(0.11, 0.11, 0.16, 0.88)
-	_style_norm.border_color = Color(0.55, 0.45, 0.34, 0.72); _style_norm.set_border_width_all(1); _style_norm.set_corner_radius_all(5)
-	_style_sel = StyleBoxFlat.new(); _style_sel.bg_color = Color(0.16, 0.24, 0.32, 0.96)
-	_style_sel.border_color = Color(0.32, 0.92, 1.0, 1.0); _style_sel.set_border_width_all(2); _style_sel.set_corner_radius_all(5)
-
-
-func _make_btn(txt: String, primary: bool) -> Button:
-	var b := Button.new(); b.text = txt; b.focus_mode = Control.FOCUS_ALL
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.28, 0.16, 0.09, 0.94) if primary else Color(0.11, 0.11, 0.16, 0.88)
-	sb.border_color = Color(0.98, 0.76, 0.32, 0.95) if primary else Color(0.55, 0.48, 0.36, 0.72)
-	sb.set_border_width_all(2 if primary else 1); sb.set_corner_radius_all(5)
-	b.add_theme_stylebox_override("normal", sb)
-	var foc := sb.duplicate() as StyleBoxFlat; foc.border_color = Color(1.0, 0.92, 0.50, 1.0)
-	b.add_theme_stylebox_override("hover", foc); b.add_theme_stylebox_override("focus", foc)
-	return b
+	_style_norm = ThemeRef.btn_style(Color(ThemeRef.SLATE.r, ThemeRef.SLATE.g, ThemeRef.SLATE.b, 0.72), Color(0.035, 0.070, 0.150, 0.86), 1)
+	_style_sel = ThemeRef.btn_style(ThemeRef.CYAN, Color(0.04, 0.22, 0.34, 0.94), 2)

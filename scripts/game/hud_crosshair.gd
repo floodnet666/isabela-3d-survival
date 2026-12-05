@@ -1,6 +1,8 @@
 class_name HUDCrosshair
 extends Control
-## Renders dynamic TPS/FPS 4-tick crosshair, crisp hitmarker, and [V] camera mode indicator pill.
+## Renders Dot-Z dynamic TPS/FPS 4-tick cyan crosshair, hitmarker, 10x sniper optic, and [V] camera pill.
+
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
 
 var _ticks: Array[ColorRect] = []
 var _tick_bgs: Array[ColorRect] = []
@@ -15,7 +17,7 @@ var _hit_left: float = 0.0
 var _gap_px: float = 7.0
 var _is_fps: bool = false
 var _doom_centered: bool = false
-var _optic_mode: int = 0  # 0=standard, 1=fps_ads_optic, 2=sniper_scope
+var _optic_mode: int = 0
 
 
 func _ready() -> void:
@@ -39,11 +41,11 @@ func build() -> void:
 	_sync_full_rect()
 
 	_dot_bg = _make_rect(Vector2(-3.5, -3.5), Vector2(3.5, 3.5), Color(0.0, 0.0, 0.0, 0.92))
-	_dot = _make_rect(Vector2(-2.0, -2.0), Vector2(2.0, 2.0), Color(0.22, 1.0, 0.78, 1.0))
+	_dot = _make_rect(Vector2(-2.0, -2.0), Vector2(2.0, 2.0), ThemeRef.CYAN)
 	for _i in range(4):
 		_tick_bgs.append(_make_rect(Vector2.ZERO, Vector2.ZERO, Color(0.0, 0.0, 0.0, 0.88)))
 	for _i in range(4):
-		_ticks.append(_make_rect(Vector2.ZERO, Vector2.ZERO, Color(0.22, 1.0, 0.78, 0.98)))
+		_ticks.append(_make_rect(Vector2.ZERO, Vector2.ZERO, ThemeRef.CYAN))
 	for _j in range(4):
 		var hr := _make_rect(Vector2(-7.0, -1.5), Vector2(7.0, 1.5), Color.WHITE)
 		hr.pivot_offset = Vector2(7.0, 1.5)
@@ -60,28 +62,16 @@ func build() -> void:
 
 	_view_pill = PanelContainer.new()
 	_view_pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_view_pill.offset_left = -255.0
+	_view_pill.offset_left = -232.0
 	_view_pill.offset_right = -18.0
-	_view_pill.offset_top = 14.0
-	_view_pill.offset_bottom = 44.0
+	_view_pill.offset_top = 214.0
+	_view_pill.offset_bottom = 242.0
 	_view_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.05, 0.08, 0.13, 0.72)
-	box.border_color = Color(0.28, 0.75, 0.95, 0.65)
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(6)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 4
-	box.content_margin_bottom = 4
-	_view_pill.add_theme_stylebox_override("panel", box)
+	_view_pill.add_theme_stylebox_override("panel", ThemeRef.badge_style(ThemeRef.CYAN))
 	add_child(_view_pill)
 
 	_view_lbl = Label.new()
-	_view_lbl.add_theme_font_size_override("font_size", 13)
-	_view_lbl.add_theme_color_override("font_color", Color(0.84, 0.95, 1.0))
-	_view_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.9))
-	_view_lbl.add_theme_constant_override("outline_size", 3)
+	ThemeRef.style_label(_view_lbl, 12, ThemeRef.TEXT_MAIN, false, 2)
 	_view_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_view_pill.add_child(_view_lbl)
 
@@ -93,10 +83,7 @@ func build() -> void:
 	_scope_zoom_lbl.offset_top = 155.0
 	_scope_zoom_lbl.offset_bottom = 180.0
 	_scope_zoom_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_scope_zoom_lbl.add_theme_font_size_override("font_size", 14)
-	_scope_zoom_lbl.add_theme_color_override("font_color", Color(0.28, 0.98, 0.86, 0.92))
-	_scope_zoom_lbl.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 0.95))
-	_scope_zoom_lbl.add_theme_constant_override("outline_size", 3)
+	ThemeRef.style_label(_scope_zoom_lbl, 14, ThemeRef.CYAN, true, 3)
 	_scope_zoom_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scope_zoom_lbl.visible = false
 	add_child(_scope_zoom_lbl)
@@ -111,14 +98,10 @@ func set_view_mode(is_fps: bool, doom_centered: bool = false) -> void:
 	_optic_mode = 0
 	queue_redraw()
 	_sync_full_rect()
-	if _dot_bg != null:
-		_dot_bg.visible = true
-	if _dot != null:
-		_dot.visible = true
-	for t in _ticks:
-		t.visible = true
-	for tb in _tick_bgs:
-		tb.visible = true
+	if _dot_bg != null: _dot_bg.visible = true
+	if _dot != null: _dot.visible = true
+	for t in _ticks: t.visible = true
+	for tb in _tick_bgs: tb.visible = true
 	if _view_lbl != null:
 		if is_fps:
 			_view_lbl.text = "[V] Visão: 1ª Pessoa (FPS)%s" % (" • Centro [H]" if doom_centered else "")
@@ -136,7 +119,7 @@ func get_scope_zoom_text() -> String:
 
 func trigger_hitmarker(is_crit: bool) -> void:
 	_hit_left = 0.11
-	var col := Color(1.0, 0.85, 0.2, 0.98) if is_crit else Color(1.0, 1.0, 1.0, 0.90)
+	var col := ThemeRef.AMBER.lightened(0.25) if is_crit else Color(1.0, 1.0, 1.0, 0.94)
 	for hr in _hit_rects:
 		hr.color = col
 		hr.visible = true
@@ -162,14 +145,10 @@ func update_crosshair(delta: float, spread_deg: float, is_aiming: bool, move_rat
 
 func _apply_optic_visibility() -> void:
 	var show_std_ticks := _optic_mode != 2
-	for t in _ticks:
-		t.visible = show_std_ticks
-	for tb in _tick_bgs:
-		tb.visible = (_optic_mode == 0)
-	if _dot_bg != null:
-		_dot_bg.visible = (_optic_mode == 0)
-	if _scope_zoom_lbl != null:
-		_scope_zoom_lbl.visible = (_optic_mode == 2)
+	for t in _ticks: t.visible = show_std_ticks
+	for tb in _tick_bgs: tb.visible = (_optic_mode == 0)
+	if _dot_bg != null: _dot_bg.visible = (_optic_mode == 0)
+	if _scope_zoom_lbl != null: _scope_zoom_lbl.visible = (_optic_mode == 2)
 
 
 func _draw() -> void:
@@ -178,25 +157,24 @@ func _draw() -> void:
 	var sz := size if (size.x > 1.0 and size.y > 1.0) else get_viewport_rect().size
 	var c := sz * 0.5
 	if _optic_mode == 1:
-		var col := Color(0.22, 1.0, 0.78, 0.45)
-		draw_arc(c, 22.0, 0.0, TAU, 48, col, 1.2, true)
+		var col := Color(ThemeRef.CYAN.r, ThemeRef.CYAN.g, ThemeRef.CYAN.b, 0.50)
+		draw_arc(c, 22.0, 0.0, TAU, 48, col, 1.3, true)
 		for dir in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-			draw_line(c + dir * 22.0, c + dir * 28.0, col, 1.2, true)
+			draw_line(c + dir * 22.0, c + dir * 29.0, col, 1.3, true)
 		return
 	var ring_r := clampf(minf(sz.x, sz.y) * 0.41, 170.0, 380.0)
 	if _scope_zoom_lbl != null:
 		_scope_zoom_lbl.offset_top = ring_r - 36.0
 		_scope_zoom_lbl.offset_bottom = ring_r - 12.0
-	# Dark peripheral scope mask around the circular ocular lens
-	var mask_col := Color(0.015, 0.022, 0.032, 0.94)
+	var mask_col := Color(0.015, 0.022, 0.055, 0.94)
 	var max_diag := sz.length() * 0.65
 	var band_w := maxf(4.0, max_diag - ring_r)
 	draw_arc(c, ring_r + band_w * 0.5, 0.0, TAU, 96, mask_col, band_w, false)
-	draw_arc(c, ring_r + 2.0, 0.0, TAU, 96, Color(0.04, 0.07, 0.10, 0.95), 4.0, true)
-	draw_arc(c, ring_r, 0.0, TAU, 96, Color(0.25, 0.96, 0.85, 0.78), 1.6, true)
-	var stadia_col := Color(0.25, 0.98, 0.86, 0.82)
-	var fine_col := Color(0.25, 0.98, 0.86, 0.45)
-	var notch_col := Color(0.25, 0.98, 0.86, 0.62)
+	draw_arc(c, ring_r + 4.0, 0.0, TAU, 96, Color(0.0, 0.941, 1.0, 0.25), 4.0, true)
+	draw_arc(c, ring_r, 0.0, TAU, 96, Color(0.0, 0.941, 1.0, 0.85), 1.8, true)
+	var stadia_col := Color(0.0, 0.941, 1.0, 0.86)
+	var fine_col := Color(0.0, 0.941, 1.0, 0.45)
+	var notch_col := Color(0.0, 0.941, 1.0, 0.65)
 	for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		var dir: Vector2 = d
 		draw_line(c + dir * 4.0, c + dir * (ring_r - 3.0), fine_col, 1.0, true)
@@ -228,19 +206,13 @@ func _layout_ticks(g: float) -> void:
 
 
 func _set_center_offsets(r: ColorRect, l: float, t: float, ri: float, b: float) -> void:
-	r.offset_left = l
-	r.offset_top = t
-	r.offset_right = ri
-	r.offset_bottom = b
+	r.offset_left = l; r.offset_top = t; r.offset_right = ri; r.offset_bottom = b
 
 
 func _make_rect(lt: Vector2, rb: Vector2, col: Color) -> ColorRect:
 	var r := ColorRect.new()
 	r.set_anchors_preset(Control.PRESET_CENTER)
-	r.offset_left = lt.x
-	r.offset_top = lt.y
-	r.offset_right = rb.x
-	r.offset_bottom = rb.y
+	r.offset_left = lt.x; r.offset_top = lt.y; r.offset_right = rb.x; r.offset_bottom = rb.y
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.color = col
 	add_child(r)

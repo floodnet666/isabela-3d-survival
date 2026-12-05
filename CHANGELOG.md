@@ -1,5 +1,37 @@
 # CHANGELOG — Projeto Isabela 3D
 
+## [2026-12-05 08:08] Atualização de Documentação (`README.md`, `GEMINI.md`) & Commit/Push
+- **Backups criados**: `.backups/20261205_080739/` (`README.md`, `GEMINI.md`, `CHANGELOG.md`).
+- **[`README.md`](file:///d:/Godot/isabela_scene_test/README.md)**:
+  - Atualizado total da suíte de testes headless de `33` para `35` suítes.
+- **[`GEMINI.md`](file:///d:/Godot/isabela_scene_test/GEMINI.md)**:
+  - Atualizadas contagens de scripts (`89` → `96` scripts em `scripts/game/*.gd`, todos `< 300` linhas) e suítes headless (`33` → `35` suítes `tests/test_*.gd`).
+  - Atualizada árvore de diretórios (`assets/ui/{dotz,fonts}`, `docs/ui_stitch/`, shaders `ui_dotz_*.gdshader` e `isabela_*_{sss,eye_lookdev,hair_lookdev}.gdshader`), tabela de módulos (`dotz_ui_*.gd`, `lookdev_*.gd`) e seção de continuidade.
+
+## [2026-12-03 21:52] Redesign Completo da UI no Estilo Dot-Z MMORPG Sci-Fi via Stitch MCP
+- **Backups criados**:
+  - `.backups/dotz_ui_20261203_213033/` (`THIRD_PARTY_NOTICES.md`)
+  - `.backups/dotz_ui_scripts_20261203_213331/` (todos os `19` scripts UI/HUD modificados)
+  - `.backups/dotz_ui_changelog_20261203_214940/` (`CHANGELOG.md`)
+- **Stitch MCP (`stitch`) — Design System & Telas de Referência ([`docs/ui_stitch/DESIGN_SYSTEM.md`](file:///d:/Godot/isabela_scene_test/docs/ui_stitch/DESIGN_SYSTEM.md))**:
+  - Projeto criado: `projects/13038045565437728523` (`Projeto Isabela 3D - Dot-Z Sci-Fi UI Kit`), Design System `assets/13034513103917434616` (`#080B24` Midnight Navy, `#00F0FF` Neon Cyan, `#FF1755` Crimson, `#FF8A00` Amber, `#7CFF3B` Lime, grade diagonal em losangos 45°, barras segmentadas inclinadas, abas trapezoidais, brasões hexagonais).
+  - `5` telas `DESKTOP` geradas e baixadas em `docs/ui_stitch/screens/` (`.html` + `.png`): `main_menu`, `combat_explore_hud`, `settings_modal`, `character_lookdev_studio`, `tactical_modals_pack`.
+- **Tipografia, Vetores SVG & Shaders 2D (`CanvasItem`)**:
+  - Fontes SIL OFL 1.1 em `assets/ui/fonts/`: `Orbitron-Bold.ttf`, `Orbitron-SemiBold.ttf`, `ChakraPetch-Medium.ttf`, `ChakraPetch-SemiBold.ttf`, `ChakraPetch-Bold.ttf`; atribuições adicionadas em [`THIRD_PARTY_NOTICES.md`](file:///d:/Godot/isabela_scene_test/THIRD_PARTY_NOTICES.md).
+  - `23` SVGs vetoriais transparentes em `assets/ui/dotz/` (`ring_icon_{cyan,crimson}.svg`, `ring_play_portal.svg`, `ring_radar_frame.svg`, `ring_back_btn.svg`, `pedestal_holo.svg`, `hex_crest_{crimson,cyan,lime}.svg`, `hex_lock.svg`, `slider_thumb_cyan.svg`, `toggle_{on,off}.svg`, `icon_*.svg`).
+  - `3` shaders 2D: [`shaders/ui_dotz_backdrop.gdshader`](file:///d:/Godot/isabela_scene_test/shaders/ui_dotz_backdrop.gdshader) (glows radiais magenta/petróleo + grade diagonal 45°), [`shaders/ui_dotz_panel.gdshader`](file:///d:/Godot/isabela_scene_test/shaders/ui_dotz_panel.gdshader) (vidro escuro, scanlines, wash superior, hachura diagonal 45° opcional e colchetes de canto) e [`shaders/ui_dotz_bar.gdshader`](file:///d:/Godot/isabela_scene_test/shaders/ui_dotz_bar.gdshader) (segmentos paralelogramo inclinados com bloom).
+- **Arquitetura Modular Centralizada**:
+  - Criados [`scripts/game/dotz_ui_theme.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/dotz_ui_theme.gd) (paleta, fontes e `StyleBoxFlat` cacheados em flyweight), [`scripts/game/dotz_ui_widgets.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/dotz_ui_widgets.gd) (`attach_panel_fx`, `make_ribbon_button`, `make_action_button`, `make_segmented_bar`, `make_hex_crest`, `make_pill_badge`, `make_stat_counter`) e [`scripts/game/dotz_ui_backdrop.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/dotz_ui_backdrop.gd) (overlay atmosférico, pedestal holográfico `JOGAR`, card de prontidão da operativa e modal Como Jogar).
+- **Redesign de Todas as Telas & HUDs (mantendo todos os contratos e `< 300` linhas)**:
+  - Menu & Look-Dev: [`dune_backdrop.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/dune_backdrop.gd), [`main_menu_controller.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/main_menu_controller.gd), [`settings_modal_ui.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/settings_modal_ui.gd), [`skin_selector_modal_ui.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/skin_selector_modal_ui.gd), [`lookdev_panel_builder.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/lookdev_panel_builder.gd).
+  - HUD Combate & Relógio: [`hud_controller.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/hud_controller.gd), [`hud_boss_bar.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/hud_boss_bar.gd), [`hud_radar.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/hud_radar.gd), [`hud_weapon_bar.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/hud_weapon_bar.gd) (reutilização estrita de `StyleBoxFlat` cacheados, centralizado simetricamente), [`hud_crosshair.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/hud_crosshair.gd) (pílula `[V]` deslocada para baixo do radar em `y=214..242` sem sobreposição e mira oculta em modais), [`day_night_cycle.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/day_night_cycle.gd) (relógio encapsulado em pílula Dot-Z abaixo do `[V]` em `y=248..274`).
+  - Exploração & Modais Táticos: [`explore_compass_bar.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/explore_compass_bar.gd), [`explore_hud.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/explore_hud.gd), [`explore_hud_widgets.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/explore_hud_widgets.gd), [`explore_launch_modal_ui.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/explore_launch_modal_ui.gd), [`explore_map_modal_ui.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/explore_map_modal_ui.gd), [`pause_modal_ui.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/pause_modal_ui.gd), [`game_over_modal_ui.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/game_over_modal_ui.gd), [`upgrade_modal_ui.gd`](file:///d:/Godot/isabela_scene_test/scripts/game/upgrade_modal_ui.gd).
+- **Verificação & QA**:
+  - Nova suíte TDD [`tests/test_dotz_ui_kit.gd`](file:///d:/Godot/isabela_scene_test/tests/test_dotz_ui_kit.gd) (Red `4` falhas → Green PASS).
+  - Trava `< 300` linhas em `scripts/game/*.gd`: **PASS** (`LINE_COUNT_GATE_PASSED`).
+  - Suítes headless Godot `4.7.2`: **`35/35` PASS** (`ALL_35_SUITES_PASSED`).
+  - Inspeção visual `Forward+` (`1920x1080`, GPU RTX 3060): `10/10` capturas verificadas (Menu Principal, Configurações, Estúdio Look-Dev, Lançamento Exploração, HUD Sobrevivência, Upgrades, Pausa, Game Over, HUD Exploração, Mapa Tático `[M]`).
+
 ## [2026-12-03 14:56] Atualização de Documentação (`README.md`, `GEMINI.md`) & Commit/Push
 - **Backups criados**: `.backups/20261203_145533/` (`README.md`, `GEMINI.md`, `CHANGELOG.md`).
 - **[`README.md`](file:///d:/Godot/isabela_scene_test/README.md)**:

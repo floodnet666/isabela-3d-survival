@@ -1,8 +1,11 @@
 class_name SettingsModalUI
 extends ColorRect
-## Reusable tabbed Settings modal (Audio, Video, Controls) with Gamepad & Keyboard navigation.
+## Dot-Z Tabbed Settings Modal (Audio, Video, Controls) with Gamepad & Keyboard navigation.
 
 const SettingsManagerRef := preload("res://scripts/game/settings_manager.gd")
+const ThemeRef := preload("res://scripts/game/dotz_ui_theme.gd")
+const WidgetsRef := preload("res://scripts/game/dotz_ui_widgets.gd")
+const BackdropRef := preload("res://scripts/game/dotz_ui_backdrop.gd")
 
 signal closed()
 
@@ -24,40 +27,38 @@ func ensure_built() -> void:
 	if _built:
 		return
 	_built = true
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	color = Color(0.02, 0.02, 0.04, 0.84)
+	BackdropRef.apply_modal_backdrop(self)
+	ThemeRef.apply_theme(self)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(620.0, 450.0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.05, 0.08, 0.96)
-	sb.border_color = Color(0.88, 0.62, 0.25, 0.90)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.custom_minimum_size = Vector2(720.0, 490.0)
+	WidgetsRef.attach_panel_fx(panel, ThemeRef.CYAN, 0.0, 0.22)
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 22)
-	margin.add_theme_constant_override("margin_right", 22)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
+	for s in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(s, 24)
 	panel.add_child(margin)
 
 	var root_v := VBoxContainer.new()
 	root_v.add_theme_constant_override("separation", 12)
 	margin.add_child(root_v)
 
+	var hdr_row := HBoxContainer.new()
+	hdr_row.add_theme_constant_override("separation", 12)
+	root_v.add_child(hdr_row)
+	hdr_row.add_child(WidgetsRef.make_back_button(_on_close_pressed))
+
 	var title := Label.new()
 	title.text = "CONFIGURAÇÕES  [LB / RB: Abas]"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.42))
-	root_v.add_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ThemeRef.style_label(title, 20, ThemeRef.TEXT_MAIN, true, 3)
+	hdr_row.add_child(title)
+	hdr_row.add_child(WidgetsRef.make_stat_counter("SISTEMA", "DOT-Z", ThemeRef.CYAN))
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -72,13 +73,11 @@ func ensure_built() -> void:
 	btn_row.add_theme_constant_override("separation", 12)
 	root_v.add_child(btn_row)
 
-	_reset_btn = Button.new()
-	_reset_btn.text = "RESTAURAR PADRÕES"
+	_reset_btn = WidgetsRef.make_action_button("RESTAURAR PADRÕES", "secondary", Vector2(200.0, 40.0))
 	_reset_btn.pressed.connect(_on_reset_pressed)
 	btn_row.add_child(_reset_btn)
 
-	_close_btn = Button.new()
-	_close_btn.text = "SALVAR E VOLTAR [ESC / B]"
+	_close_btn = WidgetsRef.make_action_button("SALVAR E VOLTAR [ESC / B]", "cyan", Vector2(240.0, 40.0))
 	_close_btn.pressed.connect(_on_close_pressed)
 	btn_row.add_child(_close_btn)
 
@@ -101,8 +100,7 @@ func close() -> void:
 func switch_tab(delta: int) -> void:
 	if _tabs == null or _tabs.get_tab_count() == 0:
 		return
-	var next := (_tabs.current_tab + delta + _tabs.get_tab_count()) % _tabs.get_tab_count()
-	_tabs.current_tab = next
+	_tabs.current_tab = (_tabs.current_tab + delta + _tabs.get_tab_count()) % _tabs.get_tab_count()
 	_focus_first_in_current_tab()
 
 
@@ -111,22 +109,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_game") or event.is_action_pressed("pause"):
 		close()
-		if get_viewport() != null:
-			get_viewport().set_input_as_handled()
+		if get_viewport() != null: get_viewport().set_input_as_handled()
 	elif event is InputEventJoypadButton and event.pressed:
 		var jb := event as InputEventJoypadButton
 		if jb.button_index == JOY_BUTTON_B:
 			close()
-			if get_viewport() != null:
-				get_viewport().set_input_as_handled()
+			if get_viewport() != null: get_viewport().set_input_as_handled()
 		elif jb.button_index == JOY_BUTTON_LEFT_SHOULDER:
 			switch_tab(-1)
-			if get_viewport() != null:
-				get_viewport().set_input_as_handled()
+			if get_viewport() != null: get_viewport().set_input_as_handled()
 		elif jb.button_index == JOY_BUTTON_RIGHT_SHOULDER:
 			switch_tab(1)
-			if get_viewport() != null:
-				get_viewport().set_input_as_handled()
+			if get_viewport() != null: get_viewport().set_input_as_handled()
 
 
 func _build_audio_tab() -> void:
@@ -154,12 +148,10 @@ func _build_controls_tab() -> void:
 func _make_tab_page(tab_title: String) -> VBoxContainer:
 	var margin := MarginContainer.new()
 	margin.name = tab_title
-	margin.add_theme_constant_override("margin_left", 16)
-	margin.add_theme_constant_override("margin_right", 16)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 12)
+	for s in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(s, 14)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
+	v.add_theme_constant_override("separation", 16)
 	margin.add_child(v)
 	_tabs.add_child(margin)
 	return v
@@ -170,27 +162,23 @@ func _add_slider(parent: VBoxContainer, key: String, label_txt: String, min_v: f
 	row.add_theme_constant_override("separation", 12)
 	parent.add_child(row)
 
-	var lbl := Label.new()
-	lbl.text = label_txt
-	lbl.custom_minimum_size = Vector2(230, 0)
+	var lbl := Label.new(); lbl.text = label_txt; lbl.custom_minimum_size = Vector2(240, 0)
+	ThemeRef.style_label(lbl, 15, ThemeRef.TEXT_MAIN, false, 2)
 	row.add_child(lbl)
 
 	var slider := HSlider.new()
-	slider.min_value = min_v
-	slider.max_value = max_v
-	slider.step = step_v
+	slider.min_value = min_v; slider.max_value = max_v; slider.step = step_v
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.focus_mode = Control.FOCUS_ALL
 	row.add_child(slider)
 
-	var val_lbl := Label.new()
-	val_lbl.custom_minimum_size = Vector2(72, 0)
+	var val_lbl := Label.new(); val_lbl.custom_minimum_size = Vector2(76, 0)
 	val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ThemeRef.style_label(val_lbl, 14, ThemeRef.CYAN, true, 2)
 	row.add_child(val_lbl)
 
 	_controls_by_key[key] = slider
 	_labels_by_key[key] = {"label": val_lbl, "percent": as_percent, "suffix": suffix, "decimals": decimals}
-
 	slider.value_changed.connect(func(v: float) -> void:
 		SettingsManagerRef.set_val(key, v, false)
 		_update_slider_label(key, v)
@@ -200,7 +188,7 @@ func _add_slider(parent: VBoxContainer, key: String, label_txt: String, min_v: f
 
 func _add_checkbox(parent: VBoxContainer, key: String, label_txt: String) -> void:
 	var cb := CheckBox.new()
-	cb.text = label_txt
+	cb.text = "  " + label_txt
 	cb.focus_mode = Control.FOCUS_ALL
 	parent.add_child(cb)
 	_controls_by_key[key] = cb
@@ -214,15 +202,12 @@ func _add_option_selector(parent: VBoxContainer, key: String, label_txt: String,
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	parent.add_child(row)
-	var lbl := Label.new()
-	lbl.text = label_txt
-	lbl.custom_minimum_size = Vector2(230, 0)
+	var lbl := Label.new(); lbl.text = label_txt; lbl.custom_minimum_size = Vector2(240, 0)
+	ThemeRef.style_label(lbl, 15, ThemeRef.TEXT_MAIN, false, 2)
 	row.add_child(lbl)
 	var opt := OptionButton.new()
-	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	opt.focus_mode = Control.FOCUS_ALL
-	for idx in range(items.size()):
-		opt.add_item(items[idx], idx)
+	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL; opt.focus_mode = Control.FOCUS_ALL
+	for idx in range(items.size()): opt.add_item(items[idx], idx)
 	row.add_child(opt)
 	_controls_by_key[key] = opt
 	opt.item_selected.connect(func(idx: int) -> void:
@@ -237,8 +222,7 @@ func _sync_ui_from_settings() -> void:
 		var ctrl: Control = _controls_by_key[k]
 		if ctrl is HSlider:
 			var val := float(data.get(k, 0.0))
-			(ctrl as HSlider).set_value_no_signal(val)
-			_update_slider_label(k, val)
+			(ctrl as HSlider).set_value_no_signal(val); _update_slider_label(k, val)
 		elif ctrl is CheckBox:
 			(ctrl as CheckBox).set_pressed_no_signal(bool(data.get(k, false)))
 		elif ctrl is OptionButton:
@@ -246,38 +230,27 @@ func _sync_ui_from_settings() -> void:
 
 
 func _update_slider_label(key: String, val: float) -> void:
-	if not _labels_by_key.has(key):
-		return
+	if not _labels_by_key.has(key): return
 	var meta: Dictionary = _labels_by_key[key]
 	var lbl: Label = meta["label"]
-	if bool(meta["percent"]):
-		lbl.text = "%d%%" % roundi(val * 100.0)
-	else:
-		var dec := int(meta["decimals"])
-		var fmt := "%." + str(dec) + "f%s"
-		lbl.text = fmt % [val, str(meta["suffix"])]
+	if bool(meta["percent"]): lbl.text = "%d%%" % roundi(val * 100.0)
+	else: lbl.text = ("%." + str(int(meta["decimals"])) + "f%s") % [val, str(meta["suffix"])]
 
 
 func _focus_first_in_current_tab() -> void:
-	if _tabs == null or not is_inside_tree():
-		return
+	if _tabs == null or not is_inside_tree(): return
 	var page := _tabs.get_current_tab_control()
 	if page != null:
 		var found := _find_first_focusable(page)
-		if found != null:
-			found.grab_focus()
-			return
-	if _close_btn != null:
-		_close_btn.grab_focus()
+		if found != null: found.grab_focus(); return
+	if _close_btn != null: _close_btn.grab_focus()
 
 
 func _find_first_focusable(node: Node) -> Control:
 	for c in node.get_children():
-		if c is Control and (c as Control).focus_mode == Control.FOCUS_ALL and (c as Control).visible:
-			return c as Control
+		if c is Control and (c as Control).focus_mode == Control.FOCUS_ALL and (c as Control).visible: return c as Control
 		var deeper := _find_first_focusable(c)
-		if deeper != null:
-			return deeper
+		if deeper != null: return deeper
 	return null
 
 
@@ -285,7 +258,6 @@ func _on_reset_pressed() -> void:
 	SettingsManagerRef.reset_to_defaults(true)
 	_sync_ui_from_settings()
 	SettingsManagerRef.apply_all(get_tree() if is_inside_tree() else null)
-
 
 func _on_close_pressed() -> void:
 	close()

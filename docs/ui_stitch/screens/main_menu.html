@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PROJETO ISABELA 3D — Main Menu</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Orbitron:wght@600;700;800;900&amp;family=Public+Sans:wght@400;600;700&amp;family=Sora:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary": "#fff3ed",
+            "on-error": "#690005",
+            "surface-dim": "#0e112a",
+            "surface-container-lowest": "#090c25",
+            "inverse-on-surface": "#2b2e49",
+            "error-container": "#93000a",
+            "on-secondary-fixed-variant": "#91002b",
+            "surface-container-high": "#252842",
+            "surface-variant": "#30334d",
+            "primary-fixed": "#7df4ff",
+            "primary-container": "#00f0ff",
+            "tertiary-fixed": "#ffdcc4",
+            "on-tertiary-fixed": "#2f1500",
+            "on-tertiary-fixed-variant": "#6f3900",
+            "error": "#ffb4ab",
+            "on-surface-variant": "#b9cacb",
+            "on-secondary-container": "#5b0017",
+            "on-tertiary": "#4e2600",
+            "on-primary-container": "#006970",
+            "on-primary-fixed-variant": "#004f54",
+            "primary": "#dbfcff",
+            "inverse-primary": "#006970",
+            "on-error-container": "#ffdad6",
+            "primary-fixed-dim": "#00dbe9",
+            "on-primary-fixed": "#002022",
+            "surface-container-low": "#161933",
+            "on-secondary": "#67001c",
+            "secondary": "#ffb2b7",
+            "tertiary-fixed-dim": "#ffb77f",
+            "surface-bright": "#343752",
+            "on-secondary-fixed": "#40000e",
+            "secondary-fixed": "#ffdadb",
+            "on-background": "#dfe0ff",
+            "secondary-fixed-dim": "#ffb2b7",
+            "inverse-surface": "#dfe0ff",
+            "outline": "#849495",
+            "on-tertiary-container": "#924c00",
+            "surface": "#0e112a",
+            "outline-variant": "#3b494b",
+            "on-primary": "#00363a",
+            "on-surface": "#dfe0ff",
+            "surface-container": "#1b1e37",
+            "surface-tint": "#00dbe9",
+            "surface-container-highest": "#30334d",
+            "background": "#0e112a",
+            "secondary-container": "#ff506c",
+            "tertiary-container": "#ffd0ae"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Sora"
+            ],
+            "label": [
+              "Public Sans"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .dotz-canvas {
+      background-color: #080B24;
+      background-image:
+        radial-gradient(circle at 18% 28%, rgba(110, 24, 89, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 82% 72%, rgba(12, 51, 88, 0.55) 0%, transparent 52%),
+        radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.08) 0%, transparent 60%);
+    }
+
+    .dotz-diamond-grid {
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 28px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 28px);
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 20%, rgba(0, 0, 0, 0.2) 85%);
+    }
+
+    .dotz-glass {
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.14) 0%, rgba(8, 16, 36, 0.82) 22%, rgba(8, 16, 36, 0.88) 100%);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.12), inset 0 1px 0 rgba(0, 240, 255, 0.35);
+    }
+
+    .dotz-scanlines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 240, 255, 0.03) 0px,
+        rgba(0, 240, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    .dotz-ribbon {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.18) 0%, rgba(14, 17, 42, 0.72) 55%, rgba(14, 17, 42, 0) 100%);
+    }
+
+    .dotz-ribbon-active {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.32) 0%, rgba(0, 240, 255, 0.1) 60%, rgba(14, 17, 42, 0) 100%);
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    @keyframes slow-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes slow-spin-reverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulse-beam {
+      0%, 100% { opacity: 0.55; transform: scaleX(1); }
+      50% { opacity: 0.85; transform: scaleX(1.06); }
+    }
+
+    .animate-spin-slow {
+      animation: slow-spin 22s linear infinite;
+    }
+
+    .animate-spin-reverse {
+      animation: slow-spin-reverse 16s linear infinite;
+    }
+
+    .animate-beam {
+      animation: pulse-beam 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="dotz-canvas text-on-surface font-body min-h-screen overflow-x-hidden select-none relative flex flex-col justify-between">
+<!-- 45-degree diagonal dashed diamond grid overlay -->
+<div class="fixed inset-0 dotz-diamond-grid pointer-events-none z-0"></div>
+<div class="fixed inset-0 dotz-scanlines pointer-events-none z-0 opacity-50"></div>
+<!-- Top Tactical Header -->
+<header class="relative z-20 flex justify-between items-start w-full px-6 md:px-10 pt-5 pb-3 bg-surface-container-lowest/80 shadow-lg shadow-primary-container/20">
+<!-- Top-Left Header: Wide Sci-Fi Geometric Title -->
+<div class="flex flex-col">
+<div class="flex items-center gap-2 mb-1">
+<span class="inline-block w-2 h-2 bg-primary-container rotate-45 shadow-[0_0_8px_#00f0ff]"></span>
+<span class="font-mono-tech text-[11px] tracking-[0.28em] text-primary-container font-semibold">
+          ARENA DE SOBREVIVÊNCIA 3D
+        </span>
+</div>
+<div class="flex items-baseline gap-4">
+<h1 class="font-orbitron text-3xl md:text-5xl font-black tracking-[0.22em] text-primary drop-shadow-[0_0_16px_rgba(0,240,255,0.45)]">
+          ISABELA
+        </h1>
+<span class="hidden sm:inline-block font-headline text-xs font-bold tracking-widest text-primary-container/80 bg-primary-container/10 px-2.5 py-0.5 border border-primary-container/30">
+          PROJETO ISABELA 3D
+        </span>
+</div>
+<p class="font-mono-tech text-xs tracking-[0.2em] text-on-surface-variant mt-1">
+        COSTA DO DESERTO • CERCO ORBITAL
+      </p>
+</div>
+<!-- Top-Right Header: Skewed Parallelogram Counter Chips + Fullscreen Button -->
+<div class="flex items-center gap-4 md:gap-5">
+<!-- Chip 1: SOBREVIVÊNCIA -->
+<div class="hidden lg:flex flex-col items-end">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="w-8 h-[1px] bg-primary-container/60"></span>
+<span class="w-2 h-[1px] bg-primary-container"></span>
+</div>
+<div class="-skew-x-12 bg-surface-container-low/90 border border-primary-container/50 px-4 py-1.5 shadow-[0_0_14px_rgba(0,240,255,0.15)]">
+<div class="skew-x-12 flex items-center gap-3">
+<span class="font-mono-tech text-[11px] tracking-widest text-on-surface-variant">SOBREVIVÊNCIA</span>
+<span class="font-orbitron text-sm font-bold text-primary-container">ONDA 14</span>
+</div>
+</div>
+<div class="flex gap-1 mt-1 -skew-x-12 pr-1">
+<span class="w-3 h-1 bg-primary-container"></span>
+<span class="w-3 h-1 bg-primary-container"></span>
+<span class="w-3 h-1 bg-primary-container"></span>
+<span class="w-3 h-1 bg-primary-container/30"></span>
+</div>
+</div>
+<!-- Chip 2: ARSENAL 7 -->
+<div class="hidden md:flex flex-col items-end">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="w-8 h-[1px] bg-primary-container/60"></span>
+<span class="w-2 h-[1px] bg-primary-container"></span>
+</div>
+<div class="-skew-x-12 bg-surface-container-low/90 border border-primary-container/50 px-4 py-1.5 shadow-[0_0_14px_rgba(0,240,255,0.15)]">
+<div class="skew-x-12 flex items-center gap-3">
+<span class="font-mono-tech text-[11px] tracking-widest text-on-surface-variant">ARSENAL</span>
+<span class="font-orbitron text-sm font-bold text-primary">7</span>
+</div>
+</div>
+<div class="flex gap-1 mt-1 -skew-x-12 pr-1">
+<span class="w-3 h-1 bg-primary-container"></span>
+<span class="w-3 h-1 bg-primary-container"></span>
+<span class="w-3 h-1 bg-primary-container/30"></span>
+<span class="w-3 h-1 bg-primary-container/30"></span>
+</div>
+</div>
+<!-- [F11] TELA CHEIA Button -->
+<button class="flex items-center gap-2 px-3.5 py-2 border border-primary-container/70 bg-surface-container-low/80 text-primary-container hover:bg-primary-container/20 hover:text-primary transition-all duration-200 active:scale-95 shadow-[0_0_12px_rgba(0,240,255,0.2)]" id="fullscreen-btn" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="fullscreen">fullscreen</span>
+<span class="font-mono-tech text-xs font-bold tracking-wider">[F11] TELA CHEIA</span>
+</button>
+</div>
+</header>
+<!-- Main 3-Column Stage -->
+<main class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 px-6 md:px-10 py-4 max-w-[1600px] w-full mx-auto">
+<!-- Left Vertical Navigation Stack: 6 Dot-Z Signature Ribbon Buttons -->
+<nav aria-label="Menu Principal" class="lg:col-span-4 flex flex-col justify-center gap-3.5 z-20">
+<!-- Item 1: INICIAR MISSÃO (Active) -->
+<button class="nav-ribbon-btn group flex items-center w-full text-left transition-all duration-200 active:scale-95" data-nav-index="0" type="button">
+<div class="relative flex items-center justify-center w-14 h-14 shrink-0">
+<span class="absolute inset-0 rounded-full border-2 border-primary-container shadow-[0_0_16px_rgba(0,240,255,0.65)]"></span>
+<span class="absolute inset-1.5 rounded-full border border-dashed border-primary-container/80 animate-spin-slow"></span>
+<span class="relative z-10 w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-2xl" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</span>
+</div>
+<div class="dotz-ribbon-active flex-1 -ml-3 pl-6 pr-6 py-3 border-l-2 border-primary-container">
+<div class="font-headline text-sm md:text-base font-bold tracking-wider text-primary-container">INICIAR MISSÃO</div>
+<div class="font-mono-tech text-[10px] tracking-widest text-primary/70">OPERAÇÃO CERCO ORBITAL</div>
+</div>
+</button>
+<!-- Item 2: MODO EXPLORAÇÃO -->
+<button class="nav-ribbon-btn group flex items-center w-full text-left transition-all duration-200 active:scale-95 opacity-85 hover:opacity-100" data-nav-index="1" type="button">
+<div class="relative flex items-center justify-center w-14 h-14 shrink-0">
+<span class="absolute inset-0 rounded-full border border-primary-container/50 group-hover:border-primary-container transition-colors"></span>
+<span class="absolute inset-1.5 rounded-full border border-dashed border-primary-container/40"></span>
+<span class="relative z-10 w-9 h-9 rounded-full bg-surface-container-low/90 flex items-center justify-center text-on-surface-variant group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="explore">explore</span>
+</span>
+</div>
+<div class="dotz-ribbon flex-1 -ml-3 pl-6 pr-6 py-2.5 border-l-2 border-transparent group-hover:border-primary-container/70 transition-colors">
+<div class="font-headline text-sm md:text-base font-bold tracking-wider text-on-surface group-hover:text-primary">MODO EXPLORAÇÃO</div>
+<div class="font-mono-tech text-[10px] tracking-widest text-on-surface-variant">COSTA DO DESERTO • LIVRE</div>
+</div>
+</button>
+<!-- Item 3: VISUAL & ARQUÉTIPOS -->
+<button class="nav-ribbon-btn group flex items-center w-full text-left transition-all duration-200 active:scale-95 opacity-85 hover:opacity-100" data-nav-index="2" type="button">
+<div class="relative flex items-center justify-center w-14 h-14 shrink-0">
+<span class="absolute inset-0 rounded-full border border-primary-container/50 group-hover:border-primary-container transition-colors"></span>
+<span class="absolute inset-1.5 rounded-full border border-dashed border-primary-container/40"></span>
+<span class="relative z-10 w-9 h-9 rounded-full bg-surface-container-low/90 flex items-center justify-center text-on-surface-variant group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="person">person</span>
+</span>
+</div>
+<div class="dotz-ribbon flex-1 -ml-3 pl-6 pr-6 py-2.5 border-l-2 border-transparent group-hover:border-primary-container/70 transition-colors">
+<div class="font-headline text-sm md:text-base font-bold tracking-wider text-on-surface group-hover:text-primary">VISUAL &amp; ARQUÉTIPOS</div>
+<div class="font-mono-tech text-[10px] tracking-widest text-on-surface-variant">TRAJES • LOADOUT</div>
+</div>
+</button>
+<!-- Item 4: CONFIGURAÇÕES -->
+<button class="nav-ribbon-btn group flex items-center w-full text-left transition-all duration-200 active:scale-95 opacity-85 hover:opacity-100" data-nav-index="3" type="button">
+<div class="relative flex items-center justify-center w-14 h-14 shrink-0">
+<span class="absolute inset-0 rounded-full border border-primary-container/50 group-hover:border-primary-container transition-colors"></span>
+<span class="absolute inset-1.5 rounded-full border border-dashed border-primary-container/40"></span>
+<span class="relative z-10 w-9 h-9 rounded-full bg-surface-container-low/90 flex items-center justify-center text-on-surface-variant group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="settings">settings</span>
+</span>
+</div>
+<div class="dotz-ribbon flex-1 -ml-3 pl-6 pr-6 py-2.5 border-l-2 border-transparent group-hover:border-primary-container/70 transition-colors">
+<div class="font-headline text-sm md:text-base font-bold tracking-wider text-on-surface group-hover:text-primary">CONFIGURAÇÕES</div>
+<div class="font-mono-tech text-[10px] tracking-widest text-on-surface-variant">GRÁFICOS • ÁUDIO • REDE</div>
+</div>
+</button>
+<!-- Item 5: COMO JOGAR & CONTROLES -->
+<button class="nav-ribbon-btn group flex items-center w-full text-left transition-all duration-200 active:scale-95 opacity-85 hover:opacity-100" data-nav-index="4" type="button">
+<div class="relative flex items-center justify-center w-14 h-14 shrink-0">
+<span class="absolute inset-0 rounded-full border border-primary-container/50 group-hover:border-primary-container transition-colors"></span>
+<span class="absolute inset-1.5 rounded-full border border-dashed border-primary-container/40"></span>
+<span class="relative z-10 w-9 h-9 rounded-full bg-surface-container-low/90 flex items-center justify-center text-on-surface-variant group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="menu_book">menu_book</span>
+</span>
+</div>
+<div class="dotz-ribbon flex-1 -ml-3 pl-6 pr-6 py-2.5 border-l-2 border-transparent group-hover:border-primary-container/70 transition-colors">
+<div class="font-headline text-sm md:text-base font-bold tracking-wider text-on-surface group-hover:text-primary">COMO JOGAR &amp; CONTROLES</div>
+<div class="font-mono-tech text-[10px] tracking-widest text-on-surface-variant">MANUAL TÁTICO</div>
+</div>
+</button>
+<!-- Item 6: SAIR -->
+<button class="nav-ribbon-btn group flex items-center w-full text-left transition-all duration-200 active:scale-95 opacity-85 hover:opacity-100" data-nav-index="5" type="button">
+<div class="relative flex items-center justify-center w-14 h-14 shrink-0">
+<span class="absolute inset-0 rounded-full border border-secondary-container/50 group-hover:border-secondary-container transition-colors"></span>
+<span class="absolute inset-1.5 rounded-full border border-dashed border-secondary-container/40"></span>
+<span class="relative z-10 w-9 h-9 rounded-full bg-surface-container-low/90 flex items-center justify-center text-secondary-container/80 group-hover:text-secondary-container transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="power_settings_new">power_settings_new</span>
+</span>
+</div>
+<div class="dotz-ribbon flex-1 -ml-3 pl-6 pr-6 py-2.5 border-l-2 border-transparent group-hover:border-secondary-container/70 transition-colors">
+<div class="font-headline text-sm md:text-base font-bold tracking-wider text-on-surface group-hover:text-secondary">SAIR</div>
+<div class="font-mono-tech text-[10px] tracking-widest text-on-surface-variant">ENCERRAR SESSÃO</div>
+</div>
+</button>
+</nav>
+<!-- Center Stage: Holographic Floor Pedestal + Multi-Ring Circular PLAY Portal -->
+<section class="lg:col-span-4 relative flex flex-col items-center justify-center py-10 min-h-[380px]">
+<!-- Upward Vertical Light Beam -->
+<div class="animate-beam absolute bottom-12 w-52 h-72 bg-gradient-to-t from-primary-container/30 via-primary-container/10 to-transparent blur-xl pointer-events-none"></div>
+<!-- Multi-Ring Circular Neon Cyan PLAY Portal -->
+<button aria-label="Iniciar Missão" class="group relative flex items-center justify-center w-56 h-56 md:w-64 md:h-64 rounded-full transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer z-10" id="play-portal-btn" type="button">
+<!-- Outer Segmented Ring -->
+<span class="absolute inset-0 rounded-full border-2 border-dashed border-primary-container/70 animate-spin-slow shadow-[0_0_32px_rgba(0,240,255,0.28)]"></span>
+<!-- Second Counter-Rotating Arc Ring -->
+<span class="absolute inset-3 rounded-full border-2 border-primary-container/90 border-t-transparent border-b-transparent animate-spin-reverse"></span>
+<!-- Third Inner Glow Ring -->
+<span class="absolute inset-7 rounded-full border border-primary/50 bg-surface-container-lowest/70 backdrop-blur-md shadow-[inset_0_0_30px_rgba(0,240,255,0.28)] group-hover:bg-primary-container/15 transition-colors"></span>
+<!-- Center Play Triangle & Label -->
+<div class="relative z-10 flex flex-col items-center justify-center">
+<span class="material-symbols-outlined text-6xl text-primary-container drop-shadow-[0_0_18px_rgba(0,240,255,0.85)] group-hover:text-primary transition-colors" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="font-orbitron text-xs font-bold tracking-[0.3em] text-primary mt-1">PLAY</span>
+</div>
+</button>
+<!-- Dual-Ellipse Cyan Holographic Floor Pedestal -->
+<div class="relative -mt-6 flex flex-col items-center pointer-events-none">
+<div class="w-64 h-12 rounded-[100%] border-2 border-primary-container/80 bg-primary-container/15 shadow-[0_0_30px_rgba(0,240,255,0.45)]"></div>
+<div class="w-80 h-14 -mt-9 rounded-[100%] border border-primary-container/40 bg-primary-container/5 shadow-[0_0_45px_rgba(0,240,255,0.25)]"></div>
+</div>
+</section>
+<!-- Right Panel: Agent Isabela Dark-Glass Status Card -->
+<aside class="lg:col-span-4 z-20">
+<div class="dotz-glass relative border border-primary-container/45 p-5 rounded-lg overflow-hidden">
+<!-- Corner Micro-Brackets -->
+<span class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-primary-container"></span>
+<span class="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-primary-container"></span>
+<span class="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-primary-container"></span>
+<span class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-primary-container"></span>
+<!-- Card Header -->
+<div class="flex items-center justify-between border-b border-primary-container/25 pb-3 mb-4">
+<div>
+<div class="font-mono-tech text-[10px] tracking-[0.22em] text-primary-container">OPERATIVE STATUS</div>
+<h2 class="font-orbitron text-base font-bold tracking-wider text-primary">AGENTE ISABELA • LEELOO</h2>
+</div>
+<span class="font-mono-tech text-xs font-bold px-2 py-0.5 bg-primary-container/15 border border-primary-container/40 text-primary-container">
+            LVL 42
+          </span>
+</div>
+<!-- TRAJE E CAPACETE Bio -->
+<div class="flex items-center gap-4 mb-5 bg-surface-container-lowest/60 p-3 border border-primary-container/20 rounded">
+<div class="w-16 h-16 shrink-0 rounded border border-primary-container/50 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Futuristic tactical sci-fi female operative portrait wearing a sleek midnight navy and glowing electric neon cyan armored helmet and visor, illuminated by dramatic cyan rim lighting against a dark cybernetic hangar backdrop, high-tech Dot-Z tactical UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZPItMDbGJuQgnMxZi9YOnKqWaoa2EIylwFilnEiq-mtoGTT2A04R6J3JnzrEmF-SZqK95Gz9ox7fSmrl9TcTDdrOAUJQ1_3G4I7-MT12XfTktlC60wJmpwieK-0v9u0iqH6KL8U0CSwfseWyR23tbWP8jcwc30KJM41t90y5smlfrKsElx4ol4qhif9ITag2XqEm5LuEFBATM9pfp4KWdHThfbbMGvJ6xKvYSilYps0ZpUHCb7WtPqlk3Qh0glSQ"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="font-mono-tech text-[10px] tracking-widest text-primary-container mb-0.5">TRAJE E CAPACETE</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+              Exotraje Orbital Mk-IV com visor tático de cerco e blindagem reativa.
+            </p>
+</div>
+</div>
+<!-- ARMAS EQUIPADAS -->
+<div class="mb-5">
+<div class="flex items-center justify-between mb-2">
+<span class="font-mono-tech text-[11px] tracking-widest text-on-surface-variant">ARMAS EQUIPADAS</span>
+<span class="font-mono-tech text-[10px] text-primary-container">2 / 2 SLOTS</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5 mb-3">
+<div class="bg-surface-container-lowest/75 border border-primary-container/35 p-2.5 rounded">
+<div class="font-mono-tech text-[10px] text-primary-container">PRIMÁRIA</div>
+<div class="font-headline text-xs font-bold text-on-surface truncate">RIFLE PULSO VX-9</div>
+</div>
+<div class="bg-surface-container-lowest/75 border border-primary-container/35 p-2.5 rounded">
+<div class="font-mono-tech text-[10px] text-primary-container">SECUNDÁRIA</div>
+<div class="font-headline text-xs font-bold text-on-surface truncate">PISTOLA PLASMA K2</div>
+</div>
+</div>
+<!-- Skewed Crimson-Magenta MUNIÇÃO Segmented Bar -->
+<div class="flex items-center justify-between mb-1">
+<span class="font-mono-tech text-[10px] tracking-widest text-secondary">MUNIÇÃO</span>
+<span class="font-mono-tech text-[10px] font-bold text-secondary">84 / 100</span>
+</div>
+<div class="flex gap-1 -skew-x-12">
+<span class="h-2 flex-1 bg-secondary-container shadow-[0_0_8px_rgba(255,80,108,0.6)]"></span>
+<span class="h-2 flex-1 bg-secondary-container shadow-[0_0_8px_rgba(255,80,108,0.6)]"></span>
+<span class="h-2 flex-1 bg-secondary-container shadow-[0_0_8px_rgba(255,80,108,0.6)]"></span>
+<span class="h-2 flex-1 bg-secondary-container shadow-[0_0_8px_rgba(255,80,108,0.6)]"></span>
+<span class="h-2 flex-1 bg-secondary-container/25"></span>
+</div>
+</div>
+<!-- 3 Square MEDALHAS / ARQUÉTIPO Slots -->
+<div>
+<div class="font-mono-tech text-[11px] tracking-widest text-on-surface-variant mb-2">MEDALHAS / ARQUÉTIPO</div>
+<div class="grid grid-cols-3 gap-2.5">
+<div class="flex flex-col items-center bg-surface-container-lowest/75 border border-primary-container/35 p-2.5 rounded">
+<span class="material-symbols-outlined text-xl text-primary-container mb-1" data-icon="shield">shield</span>
+<span class="font-mono-tech text-[9px] tracking-wider text-on-surface">SENTINELA</span>
+<div class="flex gap-0.5 mt-1.5 w-full justify-center">
+<span class="w-2.5 h-1 bg-primary-container"></span>
+<span class="w-2.5 h-1 bg-primary-container"></span>
+<span class="w-2.5 h-1 bg-primary-container/30"></span>
+</div>
+</div>
+<div class="flex flex-col items-center bg-surface-container-lowest/75 border border-primary-container/35 p-2.5 rounded">
+<span class="material-symbols-outlined text-xl text-primary-container mb-1" data-icon="bolt">bolt</span>
+<span class="font-mono-tech text-[9px] tracking-wider text-on-surface">IMPULSO</span>
+<div class="flex gap-0.5 mt-1.5 w-full justify-center">
+<span class="w-2.5 h-1 bg-primary-container"></span>
+<span class="w-2.5 h-1 bg-primary-container"></span>
+<span class="w-2.5 h-1 bg-primary-container"></span>
+</div>
+</div>
+<div class="flex flex-col items-center bg-surface-container-lowest/75 border border-primary-container/35 p-2.5 rounded">
+<span class="material-symbols-outlined text-xl text-primary-container mb-1" data-icon="military_tech">military_tech</span>
+<span class="font-mono-tech text-[9px] tracking-wider text-on-surface">VETERANA</span>
+<div class="flex gap-0.5 mt-1.5 w-full justify-center">
+<span class="w-2.5 h-1 bg-primary-container"></span>
+<span class="w-2.5 h-1 bg-primary-container/30"></span>
+<span class="w-2.5 h-1 bg-primary-container/30"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Bottom Translucent Dark-Glass Keybind Hint Strip -->
+<footer class="relative z-20 w-full px-6 py-3 bg-surface-container-lowest/80 backdrop-blur-md shadow-[0_-6px_24px_rgba(0,240,255,0.08)] flex justify-center items-center">
+<p class="font-mono-tech text-xs tracking-wider text-on-surface-variant text-center">
+<span class="text-primary-container font-semibold">[W/S]</span> Navegar  • 
+      <span class="text-primary-container font-semibold">[Enter / A]</span> Confirmar  • 
+      <span class="text-primary-container font-semibold">[F11]</span> Tela Cheia  • 
+      <span class="text-primary-container font-semibold">[V / Y]</span> 3ª/1ª Pessoa
+    </p>
+</footer>
+<script>
+    (function () {
+      const navButtons = Array.from(document.querySelectorAll('.nav-ribbon-btn'));
+      let activeIndex = 0;
+
+      function setActiveNav(index) {
+        activeIndex = (index + navButtons.length) % navButtons.length;
+        navButtons.forEach((btn, i) => {
+          const ribbon = btn.querySelector('div:nth-child(2)');
+          const title = ribbon.querySelector('div:first-child');
+          const ring = btn.querySelector('span:first-child');
+          if (i === activeIndex) {
+            btn.classList.remove('opacity-85');
+            ribbon.classList.remove('dotz-ribbon', 'border-transparent');
+            ribbon.classList.add('dotz-ribbon-active', 'border-primary-container');
+            title.classList.remove('text-on-surface');
+            title.classList.add('text-primary-container');
+            ring.classList.add('border-2', 'border-primary-container');
+          } else {
+            btn.classList.add('opacity-85');
+            ribbon.classList.remove('dotz-ribbon-active', 'border-primary-container');
+            ribbon.classList.add('dotz-ribbon', 'border-transparent');
+            title.classList.remove('text-primary-container');
+            title.classList.add('text-on-surface');
+          }
+        });
+      }
+
+      navButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => setActiveNav(idx));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        if (key === 'w' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          setActiveNav(activeIndex - 1);
+        } else if (key === 's' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          setActiveNav(activeIndex + 1);
+        } else if (e.key === 'Enter') {
+          const portal = document.getElementById('play-portal-btn');
+          portal.classList.add('scale-95');
+          setTimeout(() => portal.classList.remove('scale-95'), 160);
+        }
+      });
+
+      const fsBtn = document.getElementById('fullscreen-btn');
+      fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+    })();
+  </script>
+</body></html>
